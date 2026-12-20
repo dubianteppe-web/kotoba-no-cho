@@ -26,7 +26,9 @@
       --shadow: 0 2px 10px rgba(30, 36, 43, 0.06);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -197,7 +199,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     .progress-box {
@@ -254,6 +258,7 @@
       border-radius: 8px;
       font-size: 0.88rem;
       display: none;
+      word-break: break-word;
     }
 
     .alert.show {
@@ -511,7 +516,6 @@
       padding: 12px;
       margin-top: 4px;
       font-size: 0.88rem;
-      display: none;
       grid-gap: 10px;
     }
 
@@ -533,7 +537,6 @@
       padding: 16px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -711,7 +714,7 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <h2 class="toolbar-title">単語帳一覧</h2>
-          <span id="countBadge" class="count-badge">0語</span>
+          <span id="countBadge" class="count-badge">0 / 0語</span>
         </div>
         <div class="redsheet-controls">
           <span style="font-weight:600; color:var(--muted);">赤シート：</span>
@@ -752,7 +755,6 @@
     ことばの帳 — 登録された語彙やAPIキーはお使いのブラウザ（localStorage）に保存されます。
   </footer>
 
-  <!-- データ管理・設定モーダル -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
@@ -772,7 +774,12 @@
             <button type="button" class="btn-sm" id="toggleApiKeyVisBtn">表示</button>
           </div>
           <div class="api-actions">
-            <button type="button" class="btn-sm" id="saveApiKeyBtn" style="background:var(--accent); color:#fff; border-color:var(--accent);">
+            <button
+              type="button"
+              class="btn-sm"
+              id="saveApiKeyBtn"
+              style="background:var(--accent); color:#fff; border-color:var(--accent);"
+            >
               APIキーを保存
             </button>
             <button type="button" class="btn-sm danger" id="clearApiKeyBtn">削除</button>
@@ -799,11 +806,10 @@
       HIDE_MEANING: 'kotoba_no_cho_hide_meaning_v1'
     };
 
-    const GEMINI_MODEL = 'gemini-2.5-flash';
+    const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
     let words = [];
     let filterStatus = 'all';
-    let progressTimer = null;
     let elapsedTimer = null;
     let progressStartMs = 0;
 
@@ -933,10 +939,6 @@
       if (elapsedTimer) {
         clearInterval(elapsedTimer);
         elapsedTimer = null;
-      }
-      if (progressTimer) {
-        clearTimeout(progressTimer);
-        progressTimer = null;
       }
       el.progressBar.style.width = '100%';
       setTimeout(() => {
@@ -1147,7 +1149,13 @@
                   <label for="editTrigger-${id}">出会ったきっかけを編集</label>
                   <textarea id="editTrigger-${id}" rows="2">${escapeHtml(item.trigger || '')}</textarea>
                   <div style="margin-top:6px; display:flex; justify-content:flex-end; gap:6px;">
-                    <button type="button" class="btn-sm" data-action="save-trigger" data-id="${id}" style="background:var(--accent); color:#fff; border-color:var(--accent);">
+                    <button
+                      type="button"
+                      class="btn-sm"
+                      data-action="save-trigger"
+                      data-id="${id}"
+                      style="background:var(--accent); color:#fff; border-color:var(--accent);"
+                    >
                       きっかけを保存
                     </button>
                   </div>
@@ -1273,7 +1281,6 @@
       }
     });
 
-    // Redsheet & Filter
     el.hideReadingCheck.checked = localStorage.getItem(STORAGE_KEYS.HIDE_READING) === '1';
     el.hideMeaningCheck.checked = localStorage.getItem(STORAGE_KEYS.HIDE_MEANING) === '1';
 
@@ -1310,7 +1317,6 @@
     el.filterKeyword.addEventListener('input', renderWords);
     el.sortSelect.addEventListener('change', renderWords);
 
-    // Modal & Settings
     function openModal() {
       refreshApiKeyUi();
       el.settingsModal.classList.add('open');
@@ -1387,21 +1393,35 @@
     });
 
     el.exportCsvBtn.addEventListener('click', () => {
-      const headers = ['単語', '読み方', '意味', '出会ったきっかけ', '登録日', '最終確認日', '確認回数', '習得状態', '例文', '類語', '対義語'];
+      const headers = [
+        '単語',
+        '読み方',
+        '意味',
+        '出会ったきっかけ',
+        '登録日',
+        '最終確認日',
+        '確認回数',
+        '習得状態',
+        '例文',
+        '類語',
+        '対義語'
+      ];
       const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = words.map((w) => [
-        csvEscape(w.term),
-        csvEscape(w.reading),
-        csvEscape(w.meaning),
-        csvEscape(w.trigger),
-        csvEscape(w.createdDate),
-        csvEscape(w.lastReviewedDate || w.createdDate),
-        csvEscape(w.lookupCount || 1),
-        csvEscape(w.learned ? '習得済' : '未習得'),
-        csvEscape(w.example),
-        csvEscape(w.synonyms),
-        csvEscape(w.antonyms)
-      ].join(','));
+      const rows = words.map((w) =>
+        [
+          csvEscape(w.term),
+          csvEscape(w.reading),
+          csvEscape(w.meaning),
+          csvEscape(w.trigger),
+          csvEscape(w.createdDate),
+          csvEscape(w.lastReviewedDate || w.createdDate),
+          csvEscape(w.lookupCount || 1),
+          csvEscape(w.learned ? '習得済' : '未習得'),
+          csvEscape(w.example),
+          csvEscape(w.synonyms),
+          csvEscape(w.antonyms)
+        ].join(',')
+      );
 
       const bom = '\uFEFF';
       const blob = new Blob([bom + [headers.map(csvEscape).join(','), ...rows].join('\r\n')], {
@@ -1425,7 +1445,6 @@
       showAlert('全データを初期化しました。', 'info');
     });
 
-    // Init
     loadWords();
     applyRedSheetClasses();
     refreshApiKeyUi();
