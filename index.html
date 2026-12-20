@@ -9,9 +9,9 @@
       --bg: #f6f4ef;
       --surface: #ffffff;
       --surface-alt: #faf8f4;
-      --ink: #1e242b;
-      --muted: #5f6975;
-      --line: #e2ddd3;
+      --ink: #181d23;
+      --muted: #4b5563;
+      --line: #d8d2c7;
       --accent: #1d4ed8;
       --accent-ink: #ffffff;
       --accent-soft: #eef2ff;
@@ -23,7 +23,8 @@
       --danger-soft: #fee2e2;
       --mask: #b91c1c;
       --radius: 12px;
-      --shadow: 0 2px 10px rgba(30, 36, 43, 0.06);
+      --shadow: 0 2px 10px rgba(24, 29, 35, 0.06);
+      --font-ud: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "UD デジタル 教科書体 N-R", "Meiryo UI", "Noto Sans JP", sans-serif;
     }
 
     * {
@@ -32,11 +33,21 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-family: var(--font-ud);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.65;
+      font-size: 16px;
+      line-height: 1.75;
+      letter-spacing: 0.02em;
       min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: var(--font-ud);
+      letter-spacing: 0.02em;
     }
 
     header {
@@ -66,13 +77,13 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: 0.03em;
     }
 
     .brand span {
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
@@ -83,9 +94,10 @@
       background: var(--surface-alt);
       border: 1px solid var(--line);
       color: var(--ink);
-      padding: 8px 12px;
+      padding: 9px 13px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
@@ -107,13 +119,13 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
 
     .search-grid {
       display: grid;
-      gap: 12px;
+      gap: 14px;
     }
 
     .search-row {
@@ -130,10 +142,10 @@
 
     label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     input[type="text"],
@@ -141,19 +153,19 @@
     textarea,
     select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      font-size: 0.96rem;
+      font-size: 1rem;
+      line-height: 1.6;
       background: var(--surface);
       color: var(--ink);
-      font-family: inherit;
     }
 
     input:focus,
     textarea:focus,
     select:focus {
-      outline: 2px solid var(--accent-soft);
+      outline: 3px solid var(--accent-soft);
       border-color: var(--accent);
     }
 
@@ -166,11 +178,11 @@
       color: var(--accent-ink);
       border: none;
       border-radius: 8px;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      padding: 11px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
       cursor: pointer;
-      min-width: 156px;
+      min-width: 164px;
       white-space: nowrap;
       transition: opacity 0.15s, transform 0.05s;
     }
@@ -222,23 +234,23 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--accent);
       margin-bottom: 8px;
     }
 
     .progress-elapsed {
       font-variant-numeric: tabular-nums;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       background: #ffffff;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid #c7d2fe;
     }
 
     .progress-track {
-      height: 7px;
+      height: 8px;
       background: #dbeafe;
       border-radius: 999px;
       overflow: hidden;
@@ -254,9 +266,10 @@
 
     .alert {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 11px 14px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
+      line-height: 1.65;
       display: none;
       word-break: break-word;
     }
@@ -279,7 +292,7 @@
 
     .latest-banner {
       margin-top: 14px;
-      padding: 14px;
+      padding: 14px 16px;
       border-radius: 10px;
       background: var(--surface-alt);
       border: 1px solid var(--line);
@@ -308,25 +321,26 @@
 
     .toolbar-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 700;
     }
 
     .count-badge {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--muted);
       background: var(--surface-alt);
       border: 1px solid var(--line);
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
+      font-weight: 600;
     }
 
     .redsheet-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
     }
 
     .toggle-label {
@@ -336,7 +350,7 @@
       margin: 0;
       cursor: pointer;
       color: var(--ink);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .filter-bar {
@@ -363,11 +377,11 @@
     .seg-btn {
       border: none;
       background: transparent;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 9px 13px;
+      font-size: 0.88rem;
       cursor: pointer;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .seg-btn.active {
@@ -383,10 +397,10 @@
     .word-card {
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 15px 17px;
       background: var(--surface);
       display: grid;
-      gap: 8px;
+      gap: 9px;
     }
 
     .word-head {
@@ -405,13 +419,14 @@
     }
 
     .word-term {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
     }
 
     .word-reading {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       color: var(--muted);
+      font-weight: 600;
     }
 
     .word-meta {
@@ -419,15 +434,15 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
     .pill {
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
     .pill-unlearned {
@@ -441,15 +456,17 @@
     }
 
     .word-meaning {
-      font-size: 0.96rem;
+      font-size: 1rem;
+      line-height: 1.75;
     }
 
     .kikkake-box {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      line-height: 1.65;
       color: var(--ink);
       background: var(--surface-alt);
-      border-left: 3px solid var(--accent);
-      padding: 6px 10px;
+      border-left: 4px solid var(--accent);
+      padding: 8px 12px;
       border-radius: 4px;
     }
 
@@ -483,7 +500,7 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding-top: 4px;
+      padding-top: 6px;
       border-top: 1px dashed var(--line);
     }
 
@@ -491,9 +508,10 @@
       background: var(--surface-alt);
       border: 1px solid var(--line);
       color: var(--ink);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -513,9 +531,10 @@
       background: var(--surface-alt);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 12px;
+      padding: 13px;
       margin-top: 4px;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
+      line-height: 1.7;
       grid-gap: 10px;
     }
 
@@ -527,12 +546,13 @@
       text-align: center;
       padding: 36px 16px;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.98rem;
+      line-height: 1.8;
     }
 
     footer {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       color: var(--muted);
       padding: 16px;
     }
@@ -540,7 +560,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
@@ -554,11 +574,11 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       background: var(--surface);
       border-radius: var(--radius);
       border: 1px solid var(--line);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
       overflow: hidden;
       max-height: 90vh;
       display: flex;
@@ -576,7 +596,7 @@
 
     .modal-header h2 {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
     }
 
@@ -584,7 +604,7 @@
       background: transparent;
       border: none;
       color: #ffffff;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       cursor: pointer;
       padding: 2px 6px;
     }
@@ -593,16 +613,16 @@
       padding: 18px;
       overflow-y: auto;
       display: grid;
-      gap: 14px;
+      gap: 16px;
     }
 
     .api-section {
       background: var(--surface-alt);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
 
     .api-row {
@@ -618,6 +638,45 @@
       align-items: center;
     }
 
+    .guide-box {
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .guide-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-steps {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .guide-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .guide-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .modal-stack {
       display: grid;
       gap: 8px;
@@ -626,13 +685,13 @@
     .modal-btn {
       width: 100%;
       text-align: left;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--surface-alt);
       color: var(--ink);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -717,7 +776,7 @@
           <span id="countBadge" class="count-badge">0 / 0語</span>
         </div>
         <div class="redsheet-controls">
-          <span style="font-weight:600; color:var(--muted);">赤シート：</span>
+          <span style="font-weight:700; color:var(--muted);">赤シート：</span>
           <label class="toggle-label">
             <input type="checkbox" id="hideReadingCheck" />
             <span>読み方を隠す</span>
@@ -783,7 +842,30 @@
               APIキーを保存
             </button>
             <button type="button" class="btn-sm danger" id="clearApiKeyBtn">削除</button>
-            <span id="apiKeyStatus" style="font-size:0.78rem; color:var(--muted);"></span>
+            <span id="apiKeyStatus" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
+          </div>
+
+          <div class="guide-box">
+            <div class="guide-title">
+              <span>🔑 APIキーの取得方法（約1分で完了）</span>
+              <a
+                href="https://aistudio.google.com/app/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="guide-link"
+              >
+                Google AI Studioを開く ↗
+              </a>
+            </div>
+            <ol class="guide-steps">
+              <li>上のリンクから <strong>Google AI Studio</strong> を開き、Googleアカウントでログインします。</li>
+              <li><strong>「APIキーを作成」</strong>（Create API key）を押します。</li>
+              <li>表示された <code>AIza...</code> から始まるキーをコピーします。</li>
+              <li>上の入力欄に貼り付けて、<strong>「APIキーを保存」</strong> を押せば準備完了です。</li>
+            </ol>
+            <div class="guide-note">
+              ※ APIキーは他の人に共有せず、お使いの端末のブラウザ内だけに保存してご利用ください。
+            </div>
           </div>
         </div>
 
@@ -1021,18 +1103,18 @@
 
       el.latestBanner.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <strong style="color:var(--accent); font-size:0.88rem;">
+          <strong style="color:var(--accent); font-size:0.9rem;">
             ${isRevisit ? `再確認を記録しました（通算 ${item.lookupCount} 回目）` : '新しく登録しました'}
           </strong>
-          <span style="font-size:0.78rem; color:var(--muted);">
+          <span style="font-size:0.82rem; color:var(--muted);">
             登録日: ${escapeHtml(item.createdDate)} / 最終確認: ${escapeHtml(item.lastReviewedDate)}
           </span>
         </div>
-        <div style="font-size:1.1rem; font-weight:700;">
-          ${escapeHtml(item.term)} <span style="font-size:0.9rem; font-weight:400; color:var(--muted);">（${escapeHtml(item.reading)}）</span>
+        <div style="font-size:1.15rem; font-weight:700;">
+          ${escapeHtml(item.term)} <span style="font-size:0.94rem; font-weight:600; color:var(--muted);">（${escapeHtml(item.reading)}）</span>
         </div>
-        <div style="margin-top:4px; font-size:0.93rem;">${escapeHtml(item.meaning)}</div>
-        <div style="margin-top:6px; font-size:0.84rem; color:var(--muted);">出会ったきっかけ：${triggerText}</div>
+        <div style="margin-top:4px; font-size:0.96rem;">${escapeHtml(item.meaning)}</div>
+        <div style="margin-top:6px; font-size:0.88rem; color:var(--muted);">出会ったきっかけ：${triggerText}</div>
       `;
       el.latestBanner.classList.add('show');
     }
