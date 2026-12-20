@@ -121,7 +121,7 @@
       <div class="flex items-center gap-2.5">
         <span id="headerStats" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 px-3 py-1.5 rounded-full">
           <i class="fa-solid fa-bookmark text-amber-200"></i>
-          <span>0語登録</span>
+          <span>0語（習得 0）</span>
         </span>
         <button id="openDataModalBtn" type="button" class="p-2.5 rounded-xl hover:bg-white/15 transition text-white/90 hover:text-white active:scale-95" title="データ管理・設定">
           <i class="fa-solid fa-gear text-base"></i>
@@ -266,10 +266,10 @@
       <!-- 単語カード一覧コンテナ -->
       <div id="wordListContainer" class="space-y-3"></div>
 
-      <!-- 空状態 -->
-      <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center">
-        <i class="fa-regular fa-note-sticky text-4xl text-gray-300 mb-3"></i>
-        <p class="text-sm text-gray-500">該当する単語が見つかりません。</p>
+      <!-- 空状態（0件時・絞り込み該当なし時） -->
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center space-y-2">
+        <i class="fa-regular fa-note-sticky text-4xl text-gray-300 mb-1"></i>
+        <p id="emptyStateMessage" class="text-sm text-gray-500 leading-relaxed">まだ単語が登録されていません。上の入力欄から気になる言葉を調べてみましょう。</p>
       </div>
     </section>
   </main>
@@ -353,7 +353,7 @@
       <div>
         <h4 class="font-bold text-sumi text-base">全データを初期化しますか？</h4>
         <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-          現在の単語がすべて消去され、初期サンプル（「義侠心」「怨恨」）の状態に戻ります。
+          現在の単語がすべて消去され、空の状態（0語）に戻ります。
         </p>
       </div>
       <div class="flex gap-2">
@@ -377,44 +377,13 @@
 
   <script>
     // =========================================================================
-    // 定数・初期データ
+    // 定数設定
     // =========================================================================
     const STORAGE_KEY = 'kotoba_no_cho_vocab_v2';
     const apiKey = ""; // Canvas環境で自動注入されます
 
-    const INITIAL_SAMPLES = [
-      {
-        id: 'sample-1',
-        word: '義侠心',
-        reading: 'ぎきょうしん',
-        meaning: '強きをくじき、弱きを助けようとする心。自分の損得を顧みず、困っている人のために立ち上がる正義感や侠気のこと。',
-        example: '彼は義侠心に富んでおり、いじめられている人を見ると放っておけない。',
-        synonyms: ['侠気', '正義感', '任侠', '騎士道精神'],
-        antonyms: ['利己心', '傍観'],
-        context: '時代小説を読んでいるときに出会った言葉',
-        learned: false,
-        lookupCount: 2,
-        createdAt: Date.now() - 86400000 * 2,
-        updatedAt: Date.now() - 3600000 * 5
-      },
-      {
-        id: 'sample-2',
-        word: '怨恨',
-        reading: 'えんこん',
-        meaning: '恨みと憎しみ。深く根に持っているうらみつらみの感情。',
-        example: '長年の怨恨が積もり積もって、ついに大きな衝突へと発展してしまった。',
-        synonyms: ['恨み', '遺恨', '憎悪', '宿怨'],
-        antonyms: ['親愛', '恩義', '寛容'],
-        context: '朝のニュース記事の見出しで気になった',
-        learned: false,
-        lookupCount: 1,
-        createdAt: Date.now() - 86400000 * 4,
-        updatedAt: Date.now() - 86400000 * 4
-      }
-    ];
-
     // =========================================================================
-    // アプリケーション状態
+    // アプリケーション状態（初期状態は空配列 []）
     // =========================================================================
     let vocabList = [];
     let currentFilter = 'all'; // 'all' | 'unlearned' | 'learned'
@@ -442,6 +411,7 @@
     const resultPreview = document.getElementById('resultPreview');
     const wordListContainer = document.getElementById('wordListContainer');
     const emptyState = document.getElementById('emptyState');
+    const emptyStateMessage = document.getElementById('emptyStateMessage');
     const countBadge = document.getElementById('countBadge');
     const headerStats = document.getElementById('headerStats');
 
@@ -521,20 +491,20 @@
     }
 
     // =========================================================================
-    // データ読み込み・保存
+    // データ読み込み・保存（初回は空配列 []）
     // =========================================================================
     function loadVocab() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          vocabList = JSON.parse(raw);
+          const parsed = JSON.parse(raw);
+          vocabList = Array.isArray(parsed) ? parsed : [];
         } else {
-          vocabList = INITIAL_SAMPLES.map(item => ({ ...item }));
-          saveVocab();
+          vocabList = [];
         }
       } catch (e) {
         console.error('読み込みエラー:', e);
-        vocabList = INITIAL_SAMPLES.map(item => ({ ...item }));
+        vocabList = [];
       }
     }
 
@@ -825,6 +795,11 @@
 
       if (filtered.length === 0) {
         wordListContainer.innerHTML = '';
+        if (vocabList.length === 0) {
+          emptyStateMessage.textContent = 'まだ単語が登録されていません。上の入力欄から気になる言葉を調べてみましょう。';
+        } else {
+          emptyStateMessage.textContent = '条件に該当する単語が見つかりません。';
+        }
         emptyState.classList.remove('hidden');
         return;
       }
@@ -1162,7 +1137,7 @@
       resetConfirmModal.classList.add('hidden');
     });
     executeResetBtn.addEventListener('click', () => {
-      vocabList = INITIAL_SAMPLES.map(item => ({ ...item }));
+      vocabList = [];
       expandedIds.clear();
       resultPreview.classList.add('hidden');
       saveVocab();
