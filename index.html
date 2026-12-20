@@ -1,1154 +1,1435 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ことばの帳 - 語彙ストック＆復習アプリ</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: 和モダンな書体 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            washi: '#f9f7f2',       // 生成り色（背景）
-            washiDark: '#ebe6dc',   // 少し濃い和紙色（境界線・補助背景）
-            sumi: '#2c2c2c',        // 墨色（テキスト）
-            ai: '#2b4b65',          // 藍色（メインアクセント）
-            aiLight: '#3c6687',     // 明るい藍色
-            shu: '#b83b28',         // 朱色（赤シート・重要アクセント）
-            shuLight: '#f6ddd9',    // 薄い朱色
-            matcha: '#4a7c59',      // 習得済み用・抹茶色
-          },
-          fontFamily: {
-            serif: ['"Shippori Mincho"', 'serif'],
-            sans: ['"Noto Sans JP"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ことばの帳 — 語彙ストック＆復習ノート</title>
   <style>
-    body {
-      background-color: #f9f7f2;
-      color: #2c2c2c;
-      font-family: 'Noto Sans JP', sans-serif;
-      background-image: radial-gradient(#dfd9cd 0.6px, transparent 0.6px);
-      background-size: 22px 22px;
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f4;
+      --ink: #1e242b;
+      --muted: #5f6975;
+      --line: #e2ddd3;
+      --accent: #1d4ed8;
+      --accent-ink: #ffffff;
+      --accent-soft: #eef2ff;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --mask: #b91c1c;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(30, 36, 43, 0.06);
     }
 
-    /* 赤シート風のマスクスタイル */
-    .red-sheet-mask {
-      background-color: #b83b28 !important;
-      color: transparent !important;
-      border-radius: 6px;
-      user-select: none;
-      cursor: pointer;
-      position: relative;
-      transition: background-color 0.2s ease, color 0.2s ease;
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
     }
-    .red-sheet-mask::after {
-      content: 'タップで表示';
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 0.72rem;
-      font-weight: 500;
-      position: absolute;
-      inset: 0;
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 18px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .brand span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.96rem;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      pointer-events: none;
-      letter-spacing: 0.05em;
-    }
-    .red-sheet-mask.revealed {
-      background-color: #fdf4f2 !important;
-      color: #2c2c2c !important;
-      border: 1px dashed #b83b28;
-    }
-    .red-sheet-mask.revealed::after {
-      content: none;
-    }
-
-    /* プログレスバーの流れる光沢アニメーション */
-    @keyframes shimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-    .progress-animated {
-      background: linear-gradient(90deg, #2b4b65 0%, #b83b28 50%, #2b4b65 100%);
-      background-size: 200% 100%;
-      animation: shimmer 2.2s linear infinite;
+      gap: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 156px;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.05s;
     }
 
-    /* スクロールバー調整 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
     }
-    ::-webkit-scrollbar-track {
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      display: none;
+    }
+
+    .progress-box.active {
+      display: block;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .progress-elapsed {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      background: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 20%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .alert.info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #c7d2fe;
+    }
+
+    .latest-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      display: none;
+    }
+
+    .latest-banner.show {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .redsheet-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .seg-btn {
+      border: none;
       background: transparent;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #d3cbbd;
-      border-radius: 9999px;
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .word-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .word-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 8px;
+    }
+
+    .word-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .word-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .word-term {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .word-reading {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .word-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .pill-unlearned {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .pill-learned {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .word-meaning {
+      font-size: 0.96rem;
+    }
+
+    .kikkake-box {
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .kikkake-empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .maskable {
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    body.hide-reading .mask-reading:not(.peeked) {
+      background: var(--mask);
+      color: transparent;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    body.hide-meaning .mask-meaning:not(.peeked) {
+      background: var(--mask);
+      color: transparent;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .btn-sm {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-sm.danger:hover {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .detail-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 4px;
+      font-size: 0.88rem;
+      display: none;
+      grid-gap: 10px;
+    }
+
+    .detail-panel.open {
+      display: grid;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 16px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .api-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .api-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .modal-stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .modal-btn.danger {
+      color: var(--danger);
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+
+    .modal-btn.danger:hover {
+      background: var(--danger-soft);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- ヘッダー -->
-  <header class="bg-ai text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
-          <i class="fa-solid fa-book-open text-lg text-amber-200"></i>
-        </div>
-        <div>
-          <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wider leading-tight">ことばの帳</h1>
-          <p class="text-[11px] text-white/80">語彙ストック＆復習ノート</p>
-        </div>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>ことばの帳</h1>
+        <span>気になった言葉を自動ストック＆復習</span>
       </div>
-
-      <!-- ヘッダー右：単語数＆設定ボタン -->
-      <div class="flex items-center gap-2.5">
-        <span id="headerStats" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-white/15 px-3 py-1.5 rounded-full">
-          <i class="fa-solid fa-bookmark text-amber-200"></i>
-          <span>0語（習得 0）</span>
-        </span>
-        <button id="openDataModalBtn" type="button" class="p-2.5 rounded-xl hover:bg-white/15 transition text-white/90 hover:text-white active:scale-95" title="データ管理・設定">
-          <i class="fa-solid fa-gear text-base"></i>
-        </button>
-      </div>
+      <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="データ管理・設定">
+        <span>⚙ データ管理・設定</span>
+      </button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
-
-    <!-- 1. 単語検索・登録エリア -->
-    <section class="bg-white rounded-2xl shadow-sm border border-washiDark p-4 sm:p-6">
-      <form id="searchForm" class="space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
+  <main>
+    <section class="card" aria-label="単語検索と登録">
+      <form id="searchForm" class="search-grid">
+        <div>
+          <label for="wordInput">調べたい単語・熟語・表現</label>
+          <div class="search-row">
             <input
               type="text"
               id="wordInput"
-              placeholder="わからない単語を入力（例：義侠心、怨恨、恬淡…）"
-              class="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-300 bg-washi/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ai/40 focus:border-ai transition text-base text-sumi"
+              placeholder="例：憮然、形骸化、姑息、嚆矢..."
+              autocomplete="off"
               required
-            >
-            <button type="button" id="clearInputBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1" aria-label="入力をクリア">
-              <i class="fa-solid fa-circle-xmark"></i>
+            />
+            <button type="submit" class="btn-primary" id="submitBtn">
+              <span class="spinner" id="btnSpinner" style="display:none;"></span>
+              <span id="btnLabel">調べる・登録する</span>
             </button>
           </div>
-          <button
-            type="submit"
-            id="submitBtn"
-            class="bg-ai hover:bg-aiLight text-white font-medium px-6 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>調べる・登録する</span>
-          </button>
         </div>
 
-        <!-- 出会ったきっかけ入力欄（任意） -->
-        <div class="relative">
-          <i class="fa-solid fa-feather-pointed absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+        <div>
+          <label for="triggerInput">出会ったきっかけ（任意・あとから編集可）</label>
           <input
             type="text"
-            id="contextInput"
-            placeholder="出会ったきっかけ・メモ（任意：例「本を読んでいて」「授業で」「友人の会話」など）"
-            class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 bg-washi/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai transition text-xs sm:text-sm text-sumi"
-          >
+            id="triggerInput"
+            placeholder="例：読んでいる本に出てきた／授業・会話で聞いた／ニュースで見かけた"
+          />
         </div>
       </form>
 
-      <!-- 検索中のローディングパネル（経過秒数・段階的メッセージ・アニメーションプログレスバー） -->
-      <div id="loadingIndicator" class="hidden mt-4 p-4 rounded-xl bg-washi border border-ai/25 space-y-3 shadow-inner">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 text-ai">
-            <i class="fa-solid fa-circle-notch fa-spin text-lg text-shu"></i>
-            <span id="loadingStatusText" class="text-sm font-bold">Geminiに問い合わせています…</span>
-          </div>
-          <span id="loadingElapsed" class="text-xs font-mono font-bold text-shu bg-shuLight/70 px-3 py-1 rounded-full">
-            経過時間: 0秒
-          </span>
+      <div id="progressBox" class="progress-box" aria-live="polite">
+        <div class="progress-top">
+          <span id="progressStage">Geminiに問い合わせています…</span>
+          <span id="progressElapsed" class="progress-elapsed">0秒</span>
         </div>
-        <!-- アニメーション付きプログレスバー -->
-        <div class="w-full h-2 bg-washiDark rounded-full overflow-hidden">
-          <div id="loadingProgressBar" class="h-full progress-animated rounded-full transition-all duration-700 ease-out" style="width: 15%"></div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
         </div>
-        <p class="text-[11px] text-gray-500 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-info text-ai/70"></i>
-          <span>処理は正常に進行しています。そのまま数秒お待ちください。</span>
-        </p>
       </div>
 
-      <!-- 検索結果プレビューカード（登録直後・再確認時に表示） -->
-      <div id="resultPreview" class="hidden mt-4"></div>
+      <div id="alertBox" class="alert" role="alert"></div>
+
+      <div id="latestBanner" class="latest-banner"></div>
     </section>
 
-    <!-- 2. 一覧・復習エリア -->
-    <section class="space-y-4">
-      <!-- コントロールパネル（赤シート・絞り込み・ソート・キーワード検索） -->
-      <div class="bg-white rounded-2xl shadow-sm border border-washiDark p-4 space-y-4">
-        
-        <!-- 上段：タイトル＆赤シートモードスイッチ -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-washiDark">
-          <div class="flex items-center gap-2">
-            <h2 class="font-serif font-bold text-base sm:text-lg text-ai flex items-center gap-2">
-              <i class="fa-solid fa-list-check"></i>
-              単語帳一覧
-            </h2>
-            <span id="countBadge" class="text-xs font-medium bg-washiDark text-sumi px-2.5 py-0.5 rounded-full">0 / 0 語</span>
-          </div>
-
-          <!-- 赤シートモード（隠すトグル） -->
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-shu flex items-center gap-1 mr-1">
-              <i class="fa-solid fa-eye-slash"></i> 赤シート:
-            </span>
-            <label class="inline-flex items-center gap-2 cursor-pointer bg-washi px-3 py-1.5 rounded-lg border border-washiDark hover:border-shu/50 transition select-none">
-              <input type="checkbox" id="hideReadingToggle" class="accent-shu w-4 h-4 rounded">
-              <span class="text-xs sm:text-sm font-medium text-sumi">読み方を隠す</span>
-            </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer bg-washi px-3 py-1.5 rounded-lg border border-washiDark hover:border-shu/50 transition select-none">
-              <input type="checkbox" id="hideMeaningToggle" class="accent-shu w-4 h-4 rounded">
-              <span class="text-xs sm:text-sm font-medium text-sumi">意味を隠す</span>
-            </label>
-          </div>
+    <section class="card" aria-label="単語帳一覧">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h2 class="toolbar-title">単語帳一覧</h2>
+          <span id="countBadge" class="count-badge">0語</span>
         </div>
-
-        <!-- 下段：絞り込み・並び替え・キーワード検索 -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <!-- キーワード検索 -->
-          <div class="sm:col-span-5 relative">
-            <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-            <input
-              type="text"
-              id="filterKeyword"
-              placeholder="単語・読み・意味・きっかけで検索"
-              class="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-gray-200 bg-washi/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ai/30"
-            >
-          </div>
-
-          <!-- ステータスフィルタ -->
-          <div class="sm:col-span-4 flex bg-washi rounded-lg p-1 border border-washiDark">
-            <button type="button" data-filter="all" class="filter-btn flex-1 text-xs font-medium py-1.5 rounded-md transition bg-white text-ai shadow-sm">
-              すべて
-            </button>
-            <button type="button" data-filter="unlearned" class="filter-btn flex-1 text-xs font-medium py-1.5 rounded-md transition text-gray-600 hover:text-sumi">
-              未習得
-            </button>
-            <button type="button" data-filter="learned" class="filter-btn flex-1 text-xs font-medium py-1.5 rounded-md transition text-gray-600 hover:text-sumi">
-              習得済
-            </button>
-          </div>
-
-          <!-- ソート -->
-          <div class="sm:col-span-3">
-            <select id="sortSelect" class="w-full py-2 px-3 text-sm rounded-lg border border-gray-200 bg-washi/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ai/30 text-sumi">
-              <option value="newest">新しい順</option>
-              <option value="kana">五十音順</option>
-              <option value="views">よく調べた順</option>
-            </select>
-          </div>
+        <div class="redsheet-controls">
+          <span style="font-weight:600; color:var(--muted);">赤シート：</span>
+          <label class="toggle-label">
+            <input type="checkbox" id="hideReadingCheck" />
+            <span>読み方を隠す</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="hideMeaningCheck" />
+            <span>意味を隠す</span>
+          </label>
         </div>
       </div>
 
-      <!-- 単語カード一覧コンテナ -->
-      <div id="wordListContainer" class="space-y-3"></div>
-
-      <!-- 空状態（0件時・絞り込み該当なし時） -->
-      <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center space-y-2">
-        <i class="fa-regular fa-note-sticky text-4xl text-gray-300 mb-1"></i>
-        <p id="emptyStateMessage" class="text-sm text-gray-500 leading-relaxed">まだ単語が登録されていません。上の入力欄から気になる言葉を調べてみましょう。</p>
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="filterKeyword"
+          placeholder="単語・読み・意味・きっかけで絞り込み..."
+        />
+        <div class="seg-group" role="group" aria-label="習得状態フィルター">
+          <button type="button" class="seg-btn active" data-status="all">すべて</button>
+          <button type="button" class="seg-btn" data-status="unlearned">未習得</button>
+          <button type="button" class="seg-btn" data-status="learned">習得済</button>
+        </div>
+        <select id="sortSelect" aria-label="並び替え">
+          <option value="newest">新しい順</option>
+          <option value="kana">五十音順</option>
+          <option value="count">よく調べた順</option>
+        </select>
       </div>
+
+      <div id="wordList" class="word-list"></div>
     </section>
   </main>
 
-  <!-- フッター -->
-  <footer class="mt-10 py-6 border-t border-washiDark text-center text-xs text-gray-500">
-    <p>ことばの帳 — 蓄積された語彙はお使いのブラウザ（localStorage）に自動保存されます</p>
+  <footer>
+    ことばの帳 — 登録された語彙やAPIキーはお使いのブラウザ（localStorage）に保存されます。
   </footer>
 
-  <!-- 設定・データ管理モーダル -->
-  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-washiDark">
-      <div class="bg-ai text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="font-serif font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-database"></i> データ管理・設定
-        </h3>
-        <button id="closeDataModalBtn" type="button" class="text-white/80 hover:text-white p-1" aria-label="閉じる">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+  <!-- データ管理・設定モーダル -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">データ管理・設定</h2>
+        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="閉じる">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-gray-600 leading-relaxed">
-          単語帳データのバックアップ保存・復元や、Excelで開けるCSV形式での書き出しが行えます。
-        </p>
-
-        <div class="grid grid-cols-1 gap-2.5">
-          <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-washi hover:bg-washiDark border border-washiDark text-sumi text-sm font-medium flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-file-code text-ai"></i>
-            JSONバックアップ（エクスポート）
-          </button>
-
-          <label class="w-full py-2.5 px-4 rounded-xl bg-ai/5 hover:bg-ai/10 border border-ai/20 text-ai text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition">
-            <i class="fa-solid fa-file-import"></i>
-            JSONインポート（読み込み）
-            <input type="file" id="importJsonInput" accept=".json" class="hidden">
-          </label>
-
-          <button id="exportCsvBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-washi hover:bg-washiDark border border-washiDark text-sumi text-sm font-medium flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-file-csv text-matcha"></i>
-            CSV出力（Excel対応・BOM付き）
-          </button>
+      <div class="modal-body">
+        <div class="api-section">
+          <label for="apiKeyInput">Gemini APIキー（Google AI Studio）</label>
+          <div class="api-row">
+            <input
+              type="password"
+              id="apiKeyInput"
+              placeholder="AIzaSy... を貼り付け"
+              autocomplete="off"
+            />
+            <button type="button" class="btn-sm" id="toggleApiKeyVisBtn">表示</button>
+          </div>
+          <div class="api-actions">
+            <button type="button" class="btn-sm" id="saveApiKeyBtn" style="background:var(--accent); color:#fff; border-color:var(--accent);">
+              APIキーを保存
+            </button>
+            <button type="button" class="btn-sm danger" id="clearApiKeyBtn">削除</button>
+            <span id="apiKeyStatus" style="font-size:0.78rem; color:var(--muted);"></span>
+          </div>
         </div>
 
-        <hr class="border-washiDark">
-
-        <button id="openResetConfirmBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-medium text-shu bg-shuLight/30 hover:bg-shuLight/60 border border-shu/20 transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-          全データを初期化する
-        </button>
+        <div class="modal-stack">
+          <button type="button" class="modal-btn" id="exportJsonBtn">💾 JSONバックアップ（エクスポート）</button>
+          <button type="button" class="modal-btn" id="importJsonBtn">📥 JSONインポート（読み込み）</button>
+          <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+          <button type="button" class="modal-btn" id="exportCsvBtn">📊 CSV出力（Excel対応・BOM付き）</button>
+          <button type="button" class="modal-btn danger" id="resetAllBtn">⚠ 全データを初期化する</button>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <!-- 削除確認モーダル -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-5 text-center space-y-4 border border-washiDark">
-      <div class="w-12 h-12 rounded-full bg-shuLight/60 text-shu flex items-center justify-center mx-auto text-xl">
-        <i class="fa-regular fa-trash-can"></i>
-      </div>
-      <div>
-        <h4 class="font-bold text-sumi text-base">単語を削除しますか？</h4>
-        <p id="confirmWordName" class="text-sm text-gray-500 mt-1"></p>
-      </div>
-      <div class="flex gap-2">
-        <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-washi text-sumi text-sm font-medium hover:bg-washiDark transition">
-          キャンセル
-        </button>
-        <button id="executeDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-shu text-white text-sm font-medium hover:opacity-90 transition">
-          削除する
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 全データ初期化確認モーダル -->
-  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-5 text-center space-y-4 border border-washiDark">
-      <div class="w-12 h-12 rounded-full bg-shuLight/60 text-shu flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-      </div>
-      <div>
-        <h4 class="font-bold text-sumi text-base">全データを初期化しますか？</h4>
-        <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-          現在の単語がすべて消去され、空の状態（0語）に戻ります。
-        </p>
-      </div>
-      <div class="flex gap-2">
-        <button id="cancelResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-washi text-sumi text-sm font-medium hover:bg-washiDark transition">
-          キャンセル
-        </button>
-        <button id="executeResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-shu text-white text-sm font-medium hover:opacity-90 transition">
-          初期化する
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
-    <div class="bg-sumi text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-      <i id="toastIcon" class="fa-solid fa-check text-amber-300"></i>
-      <span id="toastMessage">通知メッセージ</span>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 定数設定
-    // =========================================================================
-    const STORAGE_KEY = 'kotoba_no_cho_vocab_v2';
-    const apiKey = ""; // Canvas環境で自動注入されます
+    const STORAGE_KEYS = {
+      WORDS: 'kotoba_no_cho_words_v1',
+      API_KEY: 'kotoba_no_cho_gemini_api_key_v1',
+      HIDE_READING: 'kotoba_no_cho_hide_reading_v1',
+      HIDE_MEANING: 'kotoba_no_cho_hide_meaning_v1'
+    };
 
-    // =========================================================================
-    // アプリケーション状態（初期状態は空配列 []）
-    // =========================================================================
-    let vocabList = [];
-    let currentFilter = 'all'; // 'all' | 'unlearned' | 'learned'
-    let currentSort = 'newest'; // 'newest' | 'kana' | 'views'
-    let hideReading = false;
-    let hideMeaning = false;
-    let filterText = '';
-    let expandedIds = new Set();
-    let pendingDeleteId = null;
-    let loadingTimer = null;
-    let toastTimer = null;
+    const GEMINI_MODEL = 'gemini-2.5-flash';
 
-    // =========================================================================
-    // DOM要素の取得
-    // =========================================================================
-    const searchForm = document.getElementById('searchForm');
-    const wordInput = document.getElementById('wordInput');
-    const contextInput = document.getElementById('contextInput');
-    const clearInputBtn = document.getElementById('clearInputBtn');
-    const submitBtn = document.getElementById('submitBtn');
-    const loadingIndicator = document.getElementById('loadingIndicator');
-    const loadingStatusText = document.getElementById('loadingStatusText');
-    const loadingElapsed = document.getElementById('loadingElapsed');
-    const loadingProgressBar = document.getElementById('loadingProgressBar');
-    const resultPreview = document.getElementById('resultPreview');
-    const wordListContainer = document.getElementById('wordListContainer');
-    const emptyState = document.getElementById('emptyState');
-    const emptyStateMessage = document.getElementById('emptyStateMessage');
-    const countBadge = document.getElementById('countBadge');
-    const headerStats = document.getElementById('headerStats');
+    let words = [];
+    let filterStatus = 'all';
+    let progressTimer = null;
+    let elapsedTimer = null;
+    let progressStartMs = 0;
 
-    const hideReadingToggle = document.getElementById('hideReadingToggle');
-    const hideMeaningToggle = document.getElementById('hideMeaningToggle');
-    const filterKeyword = document.getElementById('filterKeyword');
-    const sortSelect = document.getElementById('sortSelect');
-    const filterBtns = document.querySelectorAll('.filter-btn');
+    const el = {
+      searchForm: document.getElementById('searchForm'),
+      wordInput: document.getElementById('wordInput'),
+      triggerInput: document.getElementById('triggerInput'),
+      submitBtn: document.getElementById('submitBtn'),
+      btnSpinner: document.getElementById('btnSpinner'),
+      btnLabel: document.getElementById('btnLabel'),
+      progressBox: document.getElementById('progressBox'),
+      progressStage: document.getElementById('progressStage'),
+      progressElapsed: document.getElementById('progressElapsed'),
+      progressBar: document.getElementById('progressBar'),
+      alertBox: document.getElementById('alertBox'),
+      latestBanner: document.getElementById('latestBanner'),
+      wordList: document.getElementById('wordList'),
+      countBadge: document.getElementById('countBadge'),
+      filterKeyword: document.getElementById('filterKeyword'),
+      sortSelect: document.getElementById('sortSelect'),
+      hideReadingCheck: document.getElementById('hideReadingCheck'),
+      hideMeaningCheck: document.getElementById('hideMeaningCheck'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      settingsModal: document.getElementById('settingsModal'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
+      saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+      apiKeyStatus: document.getElementById('apiKeyStatus'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      importJsonBtn: document.getElementById('importJsonBtn'),
+      importFileInput: document.getElementById('importFileInput'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      resetAllBtn: document.getElementById('resetAllBtn')
+    };
 
-    const dataModal = document.getElementById('dataModal');
-    const openDataModalBtn = document.getElementById('openDataModalBtn');
-    const closeDataModalBtn = document.getElementById('closeDataModalBtn');
-    const exportJsonBtn = document.getElementById('exportJsonBtn');
-    const exportCsvBtn = document.getElementById('exportCsvBtn');
-    const importJsonInput = document.getElementById('importJsonInput');
-    const openResetConfirmBtn = document.getElementById('openResetConfirmBtn');
-
-    const confirmModal = document.getElementById('confirmModal');
-    const confirmWordName = document.getElementById('confirmWordName');
-    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-    const executeDeleteBtn = document.getElementById('executeDeleteBtn');
-
-    const resetConfirmModal = document.getElementById('resetConfirmModal');
-    const cancelResetBtn = document.getElementById('cancelResetBtn');
-    const executeResetBtn = document.getElementById('executeResetBtn');
-
-    // =========================================================================
-    // ユーティリティ関数
-    // =========================================================================
-    function escapeHtml(str) {
-      if (typeof str !== 'string') return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function normalizeArray(val) {
-      if (Array.isArray(val)) return val.map(s => String(s).trim()).filter(Boolean);
-      if (typeof val === 'string') return val.split(/[、,・\/\s]+/).map(s => s.trim()).filter(Boolean);
-      return [];
-    }
-
-    function formatDate(timestamp) {
-      if (!timestamp) return '-';
-      const d = new Date(timestamp);
+    function todayString() {
+      const d = new Date();
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}/${m}/${day}`;
     }
 
-    function showToast(message, type = 'success') {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toastMessage');
-      const toastIcon = document.getElementById('toastIcon');
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-      toastMsg.textContent = message;
-      if (type === 'error') {
-        toastIcon.className = 'fa-solid fa-circle-exclamation text-red-400';
-      } else if (type === 'info') {
-        toastIcon.className = 'fa-solid fa-circle-info text-sky-300';
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+    }
+
+    function refreshApiKeyUi() {
+      const key = getApiKey();
+      el.apiKeyInput.value = key;
+      if (key) {
+        el.apiKeyStatus.textContent = `保存済み（${key.slice(0, 6)}...${key.slice(-4)}）`;
+        el.apiKeyStatus.style.color = 'var(--ok)';
       } else {
-        toastIcon.className = 'fa-solid fa-check text-amber-300';
+        el.apiKeyStatus.textContent = '未設定（検索にはAPIキーが必要です）';
+        el.apiKeyStatus.style.color = 'var(--danger)';
       }
-
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2800);
     }
 
-    // =========================================================================
-    // データ読み込み・保存（初回は空配列 []）
-    // =========================================================================
-    function loadVocab() {
+    function loadWords() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          vocabList = Array.isArray(parsed) ? parsed : [];
-        } else {
-          vocabList = [];
+        const raw = localStorage.getItem(STORAGE_KEYS.WORDS);
+        if (!raw) {
+          words = [];
+          return;
         }
-      } catch (e) {
-        console.error('読み込みエラー:', e);
-        vocabList = [];
+        const parsed = JSON.parse(raw);
+        words = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        words = [];
       }
     }
 
-    function saveVocab() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabList));
-      } catch (e) {
-        console.error('保存エラー:', e);
-        showToast('ブラウザの保存領域がいっぱいです', 'error');
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEYS.WORDS, JSON.stringify(words));
+    }
+
+    function showAlert(message, type = 'error') {
+      el.alertBox.textContent = message;
+      el.alertBox.className = `alert show ${type}`;
+    }
+
+    function hideAlert() {
+      el.alertBox.className = 'alert';
+      el.alertBox.textContent = '';
+    }
+
+    function startProgress(term) {
+      progressStartMs = Date.now();
+      el.submitBtn.disabled = true;
+      el.btnSpinner.style.display = 'inline-block';
+      el.btnLabel.textContent = '調べています…';
+      el.progressBox.classList.add('active');
+      el.progressStage.textContent = `「${term}」をGeminiに問い合わせています…`;
+      el.progressElapsed.textContent = '0秒';
+      el.progressBar.style.width = '22%';
+
+      elapsedTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - progressStartMs) / 1000);
+        el.progressElapsed.textContent = `${sec}秒`;
+
+        if (sec >= 6) {
+          el.progressStage.textContent = '応答を最終確認しています…（そのままお待ちください）';
+          el.progressBar.style.width = '85%';
+        } else if (sec >= 3) {
+          el.progressStage.textContent = '読み方・意味・例文・類語を整理しています…';
+          el.progressBar.style.width = '60%';
+        } else if (sec >= 1) {
+          el.progressStage.textContent = `「${term}」の解説を生成中です…`;
+          el.progressBar.style.width = '40%';
+        }
+      }, 500);
+    }
+
+    function stopProgress() {
+      if (elapsedTimer) {
+        clearInterval(elapsedTimer);
+        elapsedTimer = null;
       }
-    }
-
-    // =========================================================================
-    // Gemini API 呼び出し（構造化JSONレスポンス＋指数バックオフ）
-    // =========================================================================
-    async function fetchWordInfoFromGemini(word) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [
-          {
-            parts: [
-              {
-                text: `次の日本語の単語・熟語・慣用句について、辞書的かつ分かりやすく解説してください。\n対象語: 「${word}」`
-              }
-            ]
-          }
-        ],
-        systemInstruction: {
-          parts: [
-            {
-              text: "あなたは日本語辞書・国語辞典の編集者です。指定された語彙について、読み方（ひらがな）、意味（簡潔に1〜2行）、自然な例文（1文）、類語（2〜4個）、対義語（1〜3個、なければ空配列）を正確にJSON形式で返してください。"
-            }
-          ]
-        },
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              word: { type: "STRING" },
-              reading: { type: "STRING" },
-              meaning: { type: "STRING" },
-              example: { type: "STRING" },
-              synonyms: { type: "ARRAY", items: { type: "STRING" } },
-              antonyms: { type: "ARRAY", items: { type: "STRING" } }
-            },
-            required: ["word", "reading", "meaning", "example", "synonyms", "antonyms"]
-          }
-        }
-      };
-
-      let delay = 1000;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            throw new Error(`HTTPエラー: ${response.status}`);
-          }
-
-          const result = await response.json();
-          const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!jsonText) {
-            throw new Error('応答テキストが空です');
-          }
-
-          const parsed = JSON.parse(jsonText);
-          return {
-            word: parsed.word || word,
-            reading: parsed.reading || '',
-            meaning: parsed.meaning || '意味を取得できませんでした。',
-            example: parsed.example || '',
-            synonyms: normalizeArray(parsed.synonyms),
-            antonyms: normalizeArray(parsed.antonyms)
-          };
-        } catch (err) {
-          if (attempt === 2) throw err;
-          await new Promise(resolve => setTimeout(resolve, delay));
-          delay *= 2;
-        }
+      if (progressTimer) {
+        clearTimeout(progressTimer);
+        progressTimer = null;
       }
-    }
-
-    // =========================================================================
-    // ローディングUI制御（経過秒数・段階的メッセージ・プログレスバー）
-    // =========================================================================
-    function startLoadingUI() {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>調べています…</span>';
-      loadingIndicator.classList.remove('hidden');
-      resultPreview.classList.add('hidden');
-
-      let seconds = 0;
-      loadingElapsed.textContent = '経過時間: 0秒';
-      loadingStatusText.textContent = 'Geminiに問い合わせています…';
-      loadingProgressBar.style.width = '18%';
-
-      clearInterval(loadingTimer);
-      loadingTimer = setInterval(() => {
-        seconds += 1;
-        loadingElapsed.textContent = `経過時間: ${seconds}秒`;
-
-        if (seconds <= 2) {
-          loadingStatusText.textContent = 'Geminiに問い合わせています…';
-          loadingProgressBar.style.width = `${18 + seconds * 10}%`;
-        } else if (seconds <= 5) {
-          loadingStatusText.textContent = '読み方・意味・例文を整理しています…';
-          loadingProgressBar.style.width = `${42 + (seconds - 2) * 12}%`;
-        } else {
-          loadingStatusText.textContent = '類語・対義語をまとめています…もう少々お待ちください';
-          const pct = Math.min(92, 78 + (seconds - 5) * 2);
-          loadingProgressBar.style.width = `${pct}%`;
-        }
-      }, 1000);
-    }
-
-    function stopLoadingUI() {
-      clearInterval(loadingTimer);
-      loadingTimer = null;
-      loadingProgressBar.style.width = '100%';
+      el.progressBar.style.width = '100%';
       setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>調べる・登録する</span>';
-        loadingIndicator.classList.add('hidden');
-        loadingProgressBar.style.width = '15%';
-      }, 180);
+        el.progressBox.classList.remove('active');
+        el.progressBar.style.width = '20%';
+      }, 250);
+      el.submitBtn.disabled = false;
+      el.btnSpinner.style.display = 'none';
+      el.btnLabel.textContent = '調べる・登録する';
     }
 
-    // =========================================================================
-    // 単語検索・登録処理
-    // =========================================================================
-    async function handleSearchSubmit(e) {
-      e.preventDefault();
-      const inputWord = wordInput.value.trim();
-      const inputContext = contextInput.value.trim();
-      if (!inputWord) return;
+    async function fetchWordExplanation(term, apiKey) {
+      const prompt = [
+        `次の日本語の単語・熟語・表現「${term}」について、国語辞典・語彙学習向けに簡潔かつ正確に解説してください。`,
+        '必ず次のJSON形式のみを出力してください（マークダウンのコードブロックや前置き・後書きは不要です）。',
+        '{',
+        '  "reading": "ひらがなの読み方",',
+        '  "meaning": "分かりやすい意味（1〜2文）",',
+        '  "example": "自然な例文を1文",',
+        '  "synonyms": "主な類語・関連語（なければ「特になし」）",',
+        '  "antonyms": "主な対義語・反対の概念（なければ「特になし」）"',
+        '}'
+      ].join('\n');
 
-      // すでに登録済みかチェック
-      const existing = vocabList.find(
-        item => item.word === inputWord || (item.reading && item.reading === inputWord)
-      );
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      if (existing) {
-        existing.lookupCount = (existing.lookupCount || 1) + 1;
-        existing.updatedAt = Date.now();
-        if (inputContext) {
-          existing.context = existing.context
-            ? `${existing.context} / ${inputContext}`
-            : inputContext;
-        }
-        saveVocab();
-        renderResultPreview(existing, true);
-        renderList();
-        showToast(`「${existing.word}」を再確認しました（${existing.lookupCount}回目）`, 'info');
-        wordInput.value = '';
-        contextInput.value = '';
-        clearInputBtn.classList.add('hidden');
-        return;
-      }
-
-      // Gemini APIで取得
-      startLoadingUI();
-      try {
-        const info = await fetchWordInfoFromGemini(inputWord);
-        const now = Date.now();
-        const newEntry = {
-          id: 'w-' + now + '-' + Math.random().toString(36).slice(2, 7),
-          ...info,
-          context: inputContext,
-          learned: false,
-          lookupCount: 1,
-          createdAt: now,
-          updatedAt: now
-        };
-
-        vocabList.unshift(newEntry);
-        saveVocab();
-        renderResultPreview(newEntry, false);
-        renderList();
-        showToast(`「${newEntry.word}」を単語帳に登録しました！`);
-        wordInput.value = '';
-        contextInput.value = '';
-        clearInputBtn.classList.add('hidden');
-      } catch (err) {
-        console.error('検索失敗:', err);
-        showToast('取得に失敗しました。通信状況や単語を確認して再度お試しください。', 'error');
-      } finally {
-        stopLoadingUI();
-      }
-    }
-
-    // 検索結果プレビュー表示
-    function renderResultPreview(item, isExisting) {
-      const synHtml = item.synonyms?.length
-        ? item.synonyms.map(s => `<span class="text-xs bg-ai/10 text-ai px-2 py-0.5 rounded-md">${escapeHtml(s)}</span>`).join('')
-        : '<span class="text-xs text-gray-400">なし</span>';
-
-      const antHtml = item.antonyms?.length
-        ? item.antonyms.map(s => `<span class="text-xs bg-shuLight/60 text-shu px-2 py-0.5 rounded-md">${escapeHtml(s)}</span>`).join('')
-        : '<span class="text-xs text-gray-400">なし</span>';
-
-      resultPreview.innerHTML = `
-        <div class="rounded-xl border-2 ${isExisting ? 'border-amber-300 bg-amber-50/40' : 'border-ai/30 bg-washi/60'} p-4 relative">
-          <button type="button" onclick="document.getElementById('resultPreview').classList.add('hidden')" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 p-1" title="閉じる">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isExisting ? 'bg-amber-200 text-amber-900' : 'bg-ai text-white'}">
-              ${isExisting ? `再確認（${item.lookupCount}回目）` : '新規登録'}
-            </span>
-            <span class="text-[11px] text-gray-500">
-              <i class="fa-regular fa-calendar mr-0.5"></i>登録日: ${formatDate(item.createdAt)}
-            </span>
-            <span class="text-[11px] text-gray-500">
-              <i class="fa-regular fa-clock mr-0.5"></i>最終確認: ${formatDate(item.updatedAt)}
-            </span>
-          </div>
-          <div class="flex flex-wrap items-baseline gap-2 mb-2">
-            <h3 class="font-serif font-bold text-xl text-sumi">${escapeHtml(item.word)}</h3>
-            <span class="text-xs text-ai font-medium">${escapeHtml(item.reading)}</span>
-          </div>
-          <p class="text-sm text-sumi leading-relaxed mb-3">${escapeHtml(item.meaning)}</p>
-          ${item.context ? `
-            <div class="text-xs bg-amber-50/80 rounded-lg px-3 py-2 border border-amber-200/70 mb-2.5 text-amber-900">
-              <i class="fa-solid fa-feather-pointed mr-1 text-amber-600"></i>
-              <span class="font-bold mr-1">きっかけ:</span>${escapeHtml(item.context)}
-            </div>
-          ` : ''}
-          ${item.example ? `
-            <div class="text-xs bg-white/90 rounded-lg p-2.5 border border-washiDark mb-3 text-gray-700 leading-relaxed">
-              <span class="font-bold text-ai mr-1">例文:</span>${escapeHtml(item.example)}
-            </div>
-          ` : ''}
-          <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-gray-500">類語:</span> ${synHtml}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-gray-500">対義語:</span> ${antHtml}
-            </div>
-          </div>
-        </div>
-      `;
-      resultPreview.classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 一覧レンダリング
-    // =========================================================================
-    function getFilteredAndSortedList() {
-      let list = vocabList.filter(item => {
-        if (currentFilter === 'unlearned' && item.learned) return false;
-        if (currentFilter === 'learned' && !item.learned) return false;
-
-        if (filterText) {
-          const q = filterText.toLowerCase();
-          const matchWord = (item.word || '').toLowerCase().includes(q);
-          const matchReading = (item.reading || '').toLowerCase().includes(q);
-          const matchMeaning = (item.meaning || '').toLowerCase().includes(q);
-          const matchContext = (item.context || '').toLowerCase().includes(q);
-          if (!matchWord && !matchReading && !matchMeaning && !matchContext) return false;
-        }
-        return true;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: 'application/json'
+          }
+        })
       });
 
-      if (currentSort === 'kana') {
-        list.sort((a, b) => (a.reading || a.word).localeCompare(b.reading || b.word, 'ja'));
-      } else if (currentSort === 'views') {
-        list.sort((a, b) => (b.lookupCount || 1) - (a.lookupCount || 1) || b.updatedAt - a.updatedAt);
-      } else {
-        list.sort((a, b) => b.createdAt - a.createdAt);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const apiMsg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(`APIエラー（${res.status}）: ${apiMsg}`);
       }
 
-      return list;
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText.trim()) {
+        throw new Error('Geminiからの応答が空でした。');
+      }
+
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (!match) {
+          throw new Error('応答データのJSON解析に失敗しました。');
+        }
+        parsed = JSON.parse(match[0]);
+      }
+
+      return {
+        reading: String(parsed.reading || '—').trim(),
+        meaning: String(parsed.meaning || '意味を取得できませんでした。').trim(),
+        example: String(parsed.example || '').trim(),
+        synonyms: String(parsed.synonyms || '特になし').trim(),
+        antonyms: String(parsed.antonyms || '特になし').trim()
+      };
     }
 
-    function renderList() {
-      const filtered = getFilteredAndSortedList();
-      const learnedCount = vocabList.filter(w => w.learned).length;
+    function renderLatestBanner(item, isRevisit) {
+      const triggerText = item.trigger
+        ? escapeHtml(item.trigger)
+        : '<span class="kikkake-empty">未入力</span>';
 
-      countBadge.textContent = `${filtered.length} / ${vocabList.length} 語`;
-      headerStats.innerHTML = `<i class="fa-solid fa-bookmark text-amber-200"></i><span>${vocabList.length}語（習得 ${learnedCount}）</span>`;
+      el.latestBanner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <strong style="color:var(--accent); font-size:0.88rem;">
+            ${isRevisit ? `再確認を記録しました（通算 ${item.lookupCount} 回目）` : '新しく登録しました'}
+          </strong>
+          <span style="font-size:0.78rem; color:var(--muted);">
+            登録日: ${escapeHtml(item.createdDate)} / 最終確認: ${escapeHtml(item.lastReviewedDate)}
+          </span>
+        </div>
+        <div style="font-size:1.1rem; font-weight:700;">
+          ${escapeHtml(item.term)} <span style="font-size:0.9rem; font-weight:400; color:var(--muted);">（${escapeHtml(item.reading)}）</span>
+        </div>
+        <div style="margin-top:4px; font-size:0.93rem;">${escapeHtml(item.meaning)}</div>
+        <div style="margin-top:6px; font-size:0.84rem; color:var(--muted);">出会ったきっかけ：${triggerText}</div>
+      `;
+      el.latestBanner.classList.add('show');
+    }
 
-      if (filtered.length === 0) {
-        wordListContainer.innerHTML = '';
-        if (vocabList.length === 0) {
-          emptyStateMessage.textContent = 'まだ単語が登録されていません。上の入力欄から気になる言葉を調べてみましょう。';
-        } else {
-          emptyStateMessage.textContent = '条件に該当する単語が見つかりません。';
+    function getFilteredAndSortedWords() {
+      const kw = el.filterKeyword.value.trim().toLowerCase();
+
+      const filtered = words.filter((item) => {
+        if (filterStatus === 'learned' && !item.learned) return false;
+        if (filterStatus === 'unlearned' && item.learned) return false;
+        if (!kw) return true;
+
+        const haystack = [
+          item.term,
+          item.reading,
+          item.meaning,
+          item.trigger,
+          item.example,
+          item.synonyms,
+          item.antonyms
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(kw);
+      });
+
+      const sortBy = el.sortSelect.value;
+      filtered.sort((a, b) => {
+        if (sortBy === 'kana') {
+          return (a.reading || a.term).localeCompare(b.reading || b.term, 'ja');
         }
-        emptyState.classList.remove('hidden');
+        if (sortBy === 'count') {
+          return (b.lookupCount || 1) - (a.lookupCount || 1);
+        }
+        return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+      });
+
+      return filtered;
+    }
+
+    function renderWords() {
+      const list = getFilteredAndSortedWords();
+      el.countBadge.textContent = `${list.length} / ${words.length}語`;
+
+      if (words.length === 0) {
+        el.wordList.innerHTML = `
+          <div class="empty-state">
+            まだ単語が登録されていません。<br />
+            上の入力欄から気になる言葉を調べてみましょう。
+          </div>
+        `;
         return;
       }
 
-      emptyState.classList.add('hidden');
-      wordListContainer.innerHTML = filtered.map(item => {
-        const isExpanded = expandedIds.has(item.id);
-        const synHtml = item.synonyms?.length
-          ? item.synonyms.map(s => `<span class="text-xs bg-ai/10 text-ai px-2 py-0.5 rounded-md">${escapeHtml(s)}</span>`).join('')
-          : '<span class="text-xs text-gray-400">なし</span>';
-        const antHtml = item.antonyms?.length
-          ? item.antonyms.map(s => `<span class="text-xs bg-shuLight/60 text-shu px-2 py-0.5 rounded-md">${escapeHtml(s)}</span>`).join('')
-          : '<span class="text-xs text-gray-400">なし</span>';
+      if (list.length === 0) {
+        el.wordList.innerHTML = `
+          <div class="empty-state">
+            条件に該当する単語が見つかりません。
+          </div>
+        `;
+        return;
+      }
 
-        return `
-          <article class="bg-white rounded-2xl shadow-sm border ${item.learned ? 'border-matcha/30 bg-emerald-50/15' : 'border-washiDark'} overflow-hidden transition hover:shadow-md">
-            <div class="p-4 flex flex-col gap-3">
-              <!-- 上段：単語・読み・日付・習得ボタン -->
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex-1 min-w-0">
-                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <h3 class="font-serif font-bold text-lg sm:text-xl text-sumi ${item.learned ? 'line-through decoration-matcha/40 text-gray-500' : ''}">
-                      ${escapeHtml(item.word)}
-                    </h3>
-                    <span
-                      class="text-xs sm:text-sm text-ai font-medium px-2 py-0.5 rounded ${hideReading ? 'red-sheet-mask min-w-[78px] inline-block text-center' : ''}"
-                      ${hideReading ? 'onclick="this.classList.toggle(\'revealed\')"' : ''}
-                    >
-                      ${escapeHtml(item.reading)}
-                    </span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-gray-500">
-                    <span title="登録日">
-                      <i class="fa-regular fa-calendar mr-0.5 text-ai/70"></i>登録: ${formatDate(item.createdAt)}
-                    </span>
-                    <span title="最終確認日">
-                      <i class="fa-regular fa-clock mr-0.5 text-ai/70"></i>確認: ${formatDate(item.updatedAt)}
-                    </span>
-                    <span>
-                      <i class="fa-solid fa-rotate-right mr-0.5 text-shu/80"></i>${item.lookupCount || 1}回
-                    </span>
-                    ${item.learned ? '<span class="text-[10px] font-bold bg-matcha/15 text-matcha px-2 py-0.5 rounded-full">習得済</span>' : ''}
-                  </div>
+      el.wordList.innerHTML = list
+        .map((item) => {
+          const id = escapeHtml(item.id);
+          const triggerHtml = item.trigger
+            ? escapeHtml(item.trigger)
+            : '<span class="kikkake-empty">きっかけメモは未登録です</span>';
+
+          return `
+            <article class="word-card" data-id="${id}">
+              <div class="word-head">
+                <div class="word-main">
+                  <span class="word-term">${escapeHtml(item.term)}</span>
+                  <span class="word-reading maskable mask-reading" title="タップで表示">[${escapeHtml(item.reading)}]</span>
                 </div>
-
-                <!-- 習得トグルボタン -->
-                <button
-                  type="button"
-                  onclick="toggleLearned('${item.id}')"
-                  class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 active:scale-95 ${
-                    item.learned
-                      ? 'bg-matcha text-white border-matcha hover:opacity-90'
-                      : 'bg-washi text-gray-600 border-washiDark hover:border-matcha hover:text-matcha'
-                  }"
-                >
-                  <i class="fa-${item.learned ? 'solid fa-circle-check' : 'regular fa-circle'}"></i>
-                  <span>${item.learned ? '習得済' : '未習得'}</span>
-                </button>
+                <div class="word-meta">
+                  <span class="pill ${item.learned ? 'pill-learned' : 'pill-unlearned'}">
+                    ${item.learned ? '習得済' : '未習得'}
+                  </span>
+                  <span>調べた日: ${escapeHtml(item.createdDate || '—')}</span>
+                  <span>確認: ${item.lookupCount || 1}回</span>
+                </div>
               </div>
 
-              <!-- 意味エリア（赤シート対象） -->
-              <div
-                class="text-sm text-sumi leading-relaxed px-3 py-2 rounded-lg bg-washi/50 ${hideMeaning ? 'red-sheet-mask min-h-[44px]' : ''}"
-                ${hideMeaning ? 'onclick="this.classList.toggle(\'revealed\')"' : ''}
-              >
+              <div class="word-meaning maskable mask-meaning" title="タップで表示">
                 ${escapeHtml(item.meaning)}
               </div>
 
-              <!-- 出会ったきっかけ -->
-              ${item.context ? `
-                <div class="text-xs text-gray-600 flex items-start gap-1.5 px-1">
-                  <i class="fa-solid fa-feather-pointed text-amber-600 mt-0.5 shrink-0"></i>
-                  <span class="leading-relaxed">${escapeHtml(item.context)}</span>
+              <div class="kikkake-box">
+                <strong>きっかけ：</strong>${triggerHtml}
+              </div>
+
+              <div class="card-actions">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn-sm" data-action="toggle-learned" data-id="${id}">
+                    ${item.learned ? '未習得に戻す' : '習得済にする'}
+                  </button>
+                  <button type="button" class="btn-sm" data-action="toggle-detail" data-id="${id}">
+                    例文・類語・きっかけ編集
+                  </button>
                 </div>
-              ` : ''}
-
-              <!-- 下段：アコーディオン展開・削除ボタン -->
-              <div class="flex items-center justify-between pt-1">
-                <button
-                  type="button"
-                  onclick="toggleExpand('${item.id}')"
-                  class="text-xs font-medium text-ai hover:text-shu transition flex items-center gap-1.5 py-1"
-                >
-                  <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[10px]"></i>
-                  <span>${isExpanded ? '詳細を閉じる' : '例文・類語・きっかけ編集'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onclick="openDeleteConfirm('${item.id}')"
-                  class="text-xs text-gray-400 hover:text-shu transition p-1.5 rounded-lg hover:bg-shuLight/30"
-                  title="この単語を削除"
-                >
-                  <i class="fa-regular fa-trash-can"></i>
+                <button type="button" class="btn-sm danger" data-action="delete" data-id="${id}">
+                  削除
                 </button>
               </div>
-            </div>
 
-            <!-- 展開エリア（アコーディオン） -->
-            ${isExpanded ? `
-              <div class="bg-washi/70 border-t border-washiDark px-4 py-4 space-y-3 text-xs">
-                ${item.example ? `
-                  <div>
-                    <span class="font-bold text-ai block mb-1">例文</span>
-                    <p class="text-sumi leading-relaxed bg-white p-2.5 rounded-lg border border-washiDark">${escapeHtml(item.example)}</p>
-                  </div>
-                ` : ''}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <span class="font-bold text-gray-500 block mb-1">類語・関連語</span>
-                    <div class="flex flex-wrap gap-1.5">${synHtml}</div>
-                  </div>
-                  <div>
-                    <span class="font-bold text-gray-500 block mb-1">対義語</span>
-                    <div class="flex flex-wrap gap-1.5">${antHtml}</div>
-                  </div>
-                </div>
-
-                <!-- 出会ったきっかけメモの編集・保存 -->
-                <div class="pt-2.5 border-t border-washiDark">
-                  <label for="context-edit-${item.id}" class="font-bold text-amber-800 block mb-1.5">
-                    <i class="fa-solid fa-feather-pointed mr-1"></i>出会ったきっかけ・メモを編集
-                  </label>
-                  <div class="flex gap-2">
-                    <input
-                      type="text"
-                      id="context-edit-${item.id}"
-                      value="${escapeHtml(item.context || '')}"
-                      placeholder="例：本を読んでいて、授業で、友人の会話など"
-                      class="flex-1 px-3 py-2 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-ai/30 text-xs text-sumi"
-                    >
-                    <button
-                      type="button"
-                      onclick="saveContext('${item.id}')"
-                      class="px-4 py-2 rounded-lg bg-ai text-white font-medium hover:bg-aiLight transition whitespace-nowrap"
-                    >
-                      保存
+              <div class="detail-panel" id="detail-${id}">
+                <div><strong>例文：</strong>${escapeHtml(item.example || '—')}</div>
+                <div><strong>類語・関連語：</strong>${escapeHtml(item.synonyms || '—')}／<strong>対義語：</strong>${escapeHtml(item.antonyms || '—')}</div>
+                <div><strong>登録日：</strong>${escapeHtml(item.createdDate || '—')} <strong>最終確認日：</strong>${escapeHtml(item.lastReviewedDate || item.createdDate || '—')}</div>
+                <div>
+                  <label for="editTrigger-${id}">出会ったきっかけを編集</label>
+                  <textarea id="editTrigger-${id}" rows="2">${escapeHtml(item.trigger || '')}</textarea>
+                  <div style="margin-top:6px; display:flex; justify-content:flex-end; gap:6px;">
+                    <button type="button" class="btn-sm" data-action="save-trigger" data-id="${id}" style="background:var(--accent); color:#fff; border-color:var(--accent);">
+                      きっかけを保存
                     </button>
                   </div>
                 </div>
               </div>
-            ` : ''}
-          </article>
-        `;
-      }).join('');
+            </article>
+          `;
+        })
+        .join('');
     }
 
-    // =========================================================================
-    // カード操作関数（グローバル公開）
-    // =========================================================================
-    window.toggleLearned = function(id) {
-      const target = vocabList.find(w => w.id === id);
-      if (!target) return;
-      target.learned = !target.learned;
-      target.updatedAt = Date.now();
-      saveVocab();
-      renderList();
-      showToast(target.learned ? `「${target.word}」を習得済みにしました` : `「${target.word}」を未習得に戻しました`);
-    };
+    el.searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
 
-    window.toggleExpand = function(id) {
-      if (expandedIds.has(id)) {
-        expandedIds.delete(id);
-      } else {
-        expandedIds.add(id);
+      const term = el.wordInput.value.trim();
+      const triggerInputVal = el.triggerInput.value.trim();
+
+      if (!term) {
+        showAlert('調べたい単語を入力してください。', 'error');
+        return;
       }
-      renderList();
-    };
 
-    window.saveContext = function(id) {
-      const target = vocabList.find(w => w.id === id);
-      const inputEl = document.getElementById(`context-edit-${id}`);
-      if (!target || !inputEl) return;
-      target.context = inputEl.value.trim();
-      target.updatedAt = Date.now();
-      saveVocab();
-      renderList();
-      showToast('出会ったきっかけを保存しました');
-    };
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        showAlert('Gemini APIキーが未設定です。右上の「⚙ データ管理・設定」からAPIキーを入力して保存してください。', 'error');
+        return;
+      }
 
-    window.openDeleteConfirm = function(id) {
-      const target = vocabList.find(w => w.id === id);
-      if (!target) return;
-      pendingDeleteId = id;
-      confirmWordName.textContent = `「${target.word}（${target.reading}）」`;
-      confirmModal.classList.remove('hidden');
-    };
+      const existing = words.find((w) => w.term.trim() === term);
+      const today = todayString();
+      const now = Date.now();
 
-    // =========================================================================
-    // データ管理（JSON / CSV / 全データ初期化）
-    // =========================================================================
-    function downloadFile(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      if (existing) {
+        existing.lookupCount = (existing.lookupCount || 1) + 1;
+        existing.lastReviewedDate = today;
+        existing.updatedAt = now;
+        if (triggerInputVal) {
+          existing.trigger = existing.trigger
+            ? `${existing.trigger} / ${triggerInputVal}`
+            : triggerInputVal;
+        }
+        saveWords();
+        renderWords();
+        renderLatestBanner(existing, true);
+        el.wordInput.value = '';
+        el.triggerInput.value = '';
+        showAlert(`「${term}」はすでに登録済みのため、再確認回数と日付を更新しました。`, 'info');
+        return;
+      }
+
+      startProgress(term);
+      try {
+        const info = await fetchWordExplanation(term, apiKey);
+        const newItem = {
+          id: `w_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          term,
+          reading: info.reading,
+          meaning: info.meaning,
+          example: info.example,
+          synonyms: info.synonyms,
+          antonyms: info.antonyms,
+          trigger: triggerInputVal,
+          createdDate: today,
+          lastReviewedDate: today,
+          lookupCount: 1,
+          learned: false,
+          createdAt: now,
+          updatedAt: now
+        };
+
+        words.unshift(newItem);
+        saveWords();
+        renderWords();
+        renderLatestBanner(newItem, false);
+        el.wordInput.value = '';
+        el.triggerInput.value = '';
+      } catch (err) {
+        showAlert(err?.message || '取得に失敗しました。通信状況やAPIキーをご確認ください。', 'error');
+      } finally {
+        stopProgress();
+      }
+    });
+
+    el.wordList.addEventListener('click', (e) => {
+      const maskTarget = e.target.closest('.maskable');
+      if (maskTarget) {
+        maskTarget.classList.toggle('peeked');
+        return;
+      }
+
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const idx = words.findIndex((w) => w.id === id);
+      if (idx === -1) return;
+
+      if (action === 'toggle-learned') {
+        words[idx].learned = !words[idx].learned;
+        words[idx].updatedAt = Date.now();
+        saveWords();
+        renderWords();
+      } else if (action === 'toggle-detail') {
+        const panel = document.getElementById(`detail-${id}`);
+        if (panel) panel.classList.toggle('open');
+      } else if (action === 'save-trigger') {
+        const textarea = document.getElementById(`editTrigger-${id}`);
+        if (textarea) {
+          words[idx].trigger = textarea.value.trim();
+          words[idx].updatedAt = Date.now();
+          saveWords();
+          renderWords();
+          showAlert(`「${words[idx].term}」のきっかけメモを保存しました。`, 'info');
+        }
+      } else if (action === 'delete') {
+        if (confirm(`「${words[idx].term}」を単語帳から削除しますか？`)) {
+          words.splice(idx, 1);
+          saveWords();
+          renderWords();
+        }
+      }
+    });
+
+    // Redsheet & Filter
+    el.hideReadingCheck.checked = localStorage.getItem(STORAGE_KEYS.HIDE_READING) === '1';
+    el.hideMeaningCheck.checked = localStorage.getItem(STORAGE_KEYS.HIDE_MEANING) === '1';
+
+    function applyRedSheetClasses() {
+      document.body.classList.toggle('hide-reading', el.hideReadingCheck.checked);
+      document.body.classList.toggle('hide-meaning', el.hideMeaningCheck.checked);
+      if (!el.hideReadingCheck.checked) {
+        document.querySelectorAll('.mask-reading.peeked').forEach((n) => n.classList.remove('peeked'));
+      }
+      if (!el.hideMeaningCheck.checked) {
+        document.querySelectorAll('.mask-meaning.peeked').forEach((n) => n.classList.remove('peeked'));
+      }
     }
 
-    exportJsonBtn.addEventListener('click', () => {
-      const dateStr = new Date().toISOString().slice(0, 10);
-      downloadFile(JSON.stringify(vocabList, null, 2), `kotoba_backup_${dateStr}.json`, 'application/json');
-      showToast('JSONバックアップを保存しました');
+    el.hideReadingCheck.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEYS.HIDE_READING, el.hideReadingCheck.checked ? '1' : '0');
+      applyRedSheetClasses();
     });
 
-    exportCsvBtn.addEventListener('click', () => {
-      const headers = ['単語', '読み方', '意味', '例文', '類語', '対義語', '出会ったきっかけ', '登録日', '最終確認日', '習得状況', '再確認回数'];
-      const rows = vocabList.map(item => [
-        item.word,
-        item.reading,
-        item.meaning,
-        item.example || '',
-        (item.synonyms || []).join('・'),
-        (item.antonyms || []).join('・'),
-        item.context || '',
-        formatDate(item.createdAt),
-        formatDate(item.updatedAt),
-        item.learned ? '習得済' : '未習得',
-        item.lookupCount || 1
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-
-      // Excel対応のBOM付きUTF-8
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-      const dateStr = new Date().toISOString().slice(0, 10);
-      downloadFile(csv, `kotoba_list_${dateStr}.csv`, 'text/csv;charset=utf-8;');
-      showToast('CSVファイルを出力しました');
+    el.hideMeaningCheck.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEYS.HIDE_MEANING, el.hideMeaningCheck.checked ? '1' : '0');
+      applyRedSheetClasses();
     });
 
-    importJsonInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (!Array.isArray(imported)) throw new Error('配列形式ではありません');
-          let added = 0;
-          imported.forEach(item => {
-            if (item && item.word && !vocabList.some(v => v.word === item.word)) {
-              vocabList.push(item);
-              added++;
-            }
-          });
-          saveVocab();
-          renderList();
-          dataModal.classList.add('hidden');
-          showToast(`${added}語を新しくインポートしました`);
-        } catch (err) {
-          showToast('JSONファイルの読み込みに失敗しました', 'error');
-        }
-        importJsonInput.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    // =========================================================================
-    // イベントリスナー登録
-    // =========================================================================
-    searchForm.addEventListener('submit', handleSearchSubmit);
-
-    wordInput.addEventListener('input', () => {
-      clearInputBtn.classList.toggle('hidden', !wordInput.value);
-    });
-    clearInputBtn.addEventListener('click', () => {
-      wordInput.value = '';
-      clearInputBtn.classList.add('hidden');
-      wordInput.focus();
-    });
-
-    hideReadingToggle.addEventListener('change', (e) => {
-      hideReading = e.target.checked;
-      renderList();
-    });
-    hideMeaningToggle.addEventListener('change', (e) => {
-      hideMeaning = e.target.checked;
-      renderList();
-    });
-
-    filterKeyword.addEventListener('input', (e) => {
-      filterText = e.target.value.trim();
-      renderList();
-    });
-
-    sortSelect.addEventListener('change', (e) => {
-      currentSort = e.target.value;
-      renderList();
-    });
-
-    filterBtns.forEach(btn => {
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        currentFilter = btn.dataset.filter;
-        filterBtns.forEach(b => {
-          b.classList.remove('bg-white', 'text-ai', 'shadow-sm');
-          b.classList.add('text-gray-600');
-        });
-        btn.classList.add('bg-white', 'text-ai', 'shadow-sm');
-        btn.classList.remove('text-gray-600');
-        renderList();
+        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterStatus = btn.dataset.status;
+        renderWords();
       });
     });
 
-    // モーダル開閉
-    openDataModalBtn.addEventListener('click', () => dataModal.classList.remove('hidden'));
-    closeDataModalBtn.addEventListener('click', () => dataModal.classList.add('hidden'));
-    dataModal.addEventListener('click', (e) => {
-      if (e.target === dataModal) dataModal.classList.add('hidden');
+    el.filterKeyword.addEventListener('input', renderWords);
+    el.sortSelect.addEventListener('change', renderWords);
+
+    // Modal & Settings
+    function openModal() {
+      refreshApiKeyUi();
+      el.settingsModal.classList.add('open');
+    }
+
+    function closeModal() {
+      el.settingsModal.classList.remove('open');
+      el.apiKeyInput.type = 'password';
+      el.toggleApiKeyVisBtn.textContent = '表示';
+    }
+
+    el.openSettingsBtn.addEventListener('click', openModal);
+    el.closeSettingsBtn.addEventListener('click', closeModal);
+    el.settingsModal.addEventListener('click', (e) => {
+      if (e.target === el.settingsModal) closeModal();
     });
 
-    // 削除確認
-    cancelDeleteBtn.addEventListener('click', () => {
-      pendingDeleteId = null;
-      confirmModal.classList.add('hidden');
+    el.toggleApiKeyVisBtn.addEventListener('click', () => {
+      const isPwd = el.apiKeyInput.type === 'password';
+      el.apiKeyInput.type = isPwd ? 'text' : 'password';
+      el.toggleApiKeyVisBtn.textContent = isPwd ? '隠す' : '表示';
     });
-    executeDeleteBtn.addEventListener('click', () => {
-      if (pendingDeleteId) {
-        vocabList = vocabList.filter(w => w.id !== pendingDeleteId);
-        saveVocab();
-        renderList();
-        showToast('単語を削除しました');
+
+    el.saveApiKeyBtn.addEventListener('click', () => {
+      const val = el.apiKeyInput.value.trim();
+      if (!val) {
+        showAlert('保存するAPIキーを入力してください。', 'error');
+        return;
       }
-      pendingDeleteId = null;
-      confirmModal.classList.add('hidden');
+      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      refreshApiKeyUi();
+      hideAlert();
+      showAlert('Gemini APIキーを保存しました。単語を検索できます。', 'info');
+      closeModal();
     });
 
-    // 全データ初期化確認
-    openResetConfirmBtn.addEventListener('click', () => {
-      dataModal.classList.add('hidden');
-      resetConfirmModal.classList.remove('hidden');
-    });
-    cancelResetBtn.addEventListener('click', () => {
-      resetConfirmModal.classList.add('hidden');
-    });
-    executeResetBtn.addEventListener('click', () => {
-      vocabList = [];
-      expandedIds.clear();
-      resultPreview.classList.add('hidden');
-      saveVocab();
-      renderList();
-      resetConfirmModal.classList.add('hidden');
-      showToast('全データを初期化しました', 'info');
+    el.clearApiKeyBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      refreshApiKeyUi();
+      showAlert('Gemini APIキーを削除しました。', 'info');
     });
 
-    // 初期起動
-    loadVocab();
-    renderList();
+    el.exportJsonBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kotoba-no-cho-${todayString().replace(/\//g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.importJsonBtn.addEventListener('click', () => {
+      el.importFileInput.click();
+    });
+
+    el.importFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error('配列形式ではありません。');
+        words = data;
+        saveWords();
+        renderWords();
+        closeModal();
+        showAlert(`${words.length}件の単語データを読み込みました。`, 'info');
+      } catch {
+        showAlert('JSONファイルの読み込みに失敗しました。形式をご確認ください。', 'error');
+      } finally {
+        el.importFileInput.value = '';
+      }
+    });
+
+    el.exportCsvBtn.addEventListener('click', () => {
+      const headers = ['単語', '読み方', '意味', '出会ったきっかけ', '登録日', '最終確認日', '確認回数', '習得状態', '例文', '類語', '対義語'];
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = words.map((w) => [
+        csvEscape(w.term),
+        csvEscape(w.reading),
+        csvEscape(w.meaning),
+        csvEscape(w.trigger),
+        csvEscape(w.createdDate),
+        csvEscape(w.lastReviewedDate || w.createdDate),
+        csvEscape(w.lookupCount || 1),
+        csvEscape(w.learned ? '習得済' : '未習得'),
+        csvEscape(w.example),
+        csvEscape(w.synonyms),
+        csvEscape(w.antonyms)
+      ].join(','));
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + [headers.map(csvEscape).join(','), ...rows].join('\r\n')], {
+        type: 'text/csv;charset=utf-8;'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kotoba-no-cho-${todayString().replace(/\//g, '-')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.resetAllBtn.addEventListener('click', () => {
+      if (!confirm('登録されているすべての単語データを削除して初期状態（0件）に戻しますか？')) return;
+      words = [];
+      saveWords();
+      el.latestBanner.classList.remove('show');
+      renderWords();
+      closeModal();
+      showAlert('全データを初期化しました。', 'info');
+    });
+
+    // Init
+    loadWords();
+    applyRedSheetClasses();
+    refreshApiKeyUi();
+    renderWords();
   </script>
 </body>
 </html>
