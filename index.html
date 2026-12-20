@@ -97,7 +97,7 @@
       padding: 9px 13px;
       border-radius: 8px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
@@ -134,8 +134,15 @@
       gap: 10px;
     }
 
-    @media (max-width: 600px) {
-      .search-row {
+    .meta-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .search-row,
+      .meta-row {
         grid-template-columns: 1fr;
       }
     }
@@ -167,6 +174,63 @@
     select:focus {
       outline: 3px solid var(--accent-soft);
       border-color: var(--accent);
+    }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .preset-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .preset-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .starter-strip {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .starter-text {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .starter-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-primary {
@@ -355,12 +419,12 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: 1fr 190px auto auto;
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 820px) {
       .filter-bar {
         grid-template-columns: 1fr;
       }
@@ -453,6 +517,11 @@
     .pill-learned {
       background: var(--ok-soft);
       color: var(--ok);
+    }
+
+    .pill-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .word-meaning {
@@ -744,15 +813,44 @@
           </div>
         </div>
 
-        <div>
-          <label for="triggerInput">出会ったきっかけ（任意・あとから編集可）</label>
-          <input
-            type="text"
-            id="triggerInput"
-            placeholder="例：読んでいる本に出てきた／授業・会話で聞いた／ニュースで見かけた"
-          />
+        <div class="meta-row">
+          <div>
+            <label for="tagSelect">授業・学習タグ</label>
+            <select id="tagSelect">
+              <option value="現代の国語">現代の国語</option>
+              <option value="古典">古典</option>
+              <option value="読書のメモ">読書のメモ</option>
+              <option value="日常で聞いた言葉">日常で聞いた言葉</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="triggerInput">出会ったきっかけ（任意・あとから編集可）</label>
+            <input
+              type="text"
+              id="triggerInput"
+              placeholder="例：授業の本文で出てきた／小説・本で読んだ／先生や友達の会話で聞いた"
+            />
+            <div class="preset-bar" aria-label="きっかけプリセット">
+              <span class="preset-label">さっと入力：</span>
+              <button type="button" class="preset-chip" data-preset="現代の国語の授業・評論文で出会った">現代の国語</button>
+              <button type="button" class="preset-chip" data-preset="古典の授業・本文・文法で出会った">古典</button>
+              <button type="button" class="preset-chip" data-preset="読んでいる本・小説に出てきた">読書のメモ</button>
+              <button type="button" class="preset-chip" data-preset="日常の会話やニュースで聞いた">日常で聞いた言葉</button>
+            </div>
+          </div>
         </div>
       </form>
+
+      <div class="starter-strip" aria-label="サンプル語彙セット読み込み">
+        <span class="starter-text">
+          💡 APIキーがなくてもすぐ復習を始められます（サンプル語彙セットを追加）：
+        </span>
+        <div class="starter-actions">
+          <button type="button" class="btn-sm" id="loadModernPackBtn">＋ 現代の国語セット（5語）</button>
+          <button type="button" class="btn-sm" id="loadClassicalPackBtn">＋ 古典・古文常識セット（5語）</button>
+        </div>
+      </div>
 
       <div id="progressBox" class="progress-box" aria-live="polite">
         <div class="progress-top">
@@ -794,6 +892,13 @@
           id="filterKeyword"
           placeholder="単語・読み・意味・きっかけで絞り込み..."
         />
+        <select id="filterTagSelect" aria-label="タグで絞り込み">
+          <option value="all">すべてのタグ</option>
+          <option value="現代の国語">現代の国語</option>
+          <option value="古典">古典</option>
+          <option value="読書のメモ">読書のメモ</option>
+          <option value="日常で聞いた言葉">日常で聞いた言葉</option>
+        </select>
         <div class="seg-group" role="group" aria-label="習得状態フィルター">
           <button type="button" class="seg-btn active" data-status="all">すべて</button>
           <button type="button" class="seg-btn" data-status="unlearned">未習得</button>
@@ -870,6 +975,8 @@
         </div>
 
         <div class="modal-stack">
+          <button type="button" class="modal-btn" id="modalModernPackBtn">📚 「現代の国語」サンプル語彙セットを読み込む（5語）</button>
+          <button type="button" class="modal-btn" id="modalClassicalPackBtn">📜 「古典・古文常識」サンプル語彙セットを読み込む（5語）</button>
           <button type="button" class="modal-btn" id="exportJsonBtn">💾 JSONバックアップ（エクスポート）</button>
           <button type="button" class="modal-btn" id="importJsonBtn">📥 JSONインポート（読み込み）</button>
           <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
@@ -890,6 +997,103 @@
 
     const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
+    const SAMPLE_PACKS = {
+      modern: {
+        label: '現代の国語セット',
+        tag: '現代の国語',
+        trigger: '授業・評論文のサンプル語彙セットから読み込み',
+        items: [
+          {
+            term: '形骸化',
+            reading: 'けいがいか',
+            meaning: '本来の実質や精神が失われ、形式や殻だけが残ってしまうこと。',
+            example: '目的を見失ったまま手続きだけが続くと、会議は形骸化しやすい。',
+            synonyms: '空洞化、形式化、有名無実化',
+            antonyms: '実質化、活性化'
+          },
+          {
+            term: '恣意的',
+            reading: 'しいてき',
+            meaning: '道理や客観的な基準によらず、自分の気ままや思い込みで決めるさま。',
+            example: '評価の基準が恣意的にならないよう、明確な観点を設ける。',
+            synonyms: '勝手気まま、独断的、主観的',
+            antonyms: '客観的、合理的、公平'
+          },
+          {
+            term: '分節',
+            reading: 'ぶんせつ',
+            meaning: '連続したものを意味や機能のある単位に切り分けること。',
+            example: '言葉は世界の連続体をどのように分節するかによって捉え方が変わる。',
+            synonyms: '区切り、切り分け、構造化',
+            antonyms: '連続、未分化、渾然一体'
+          },
+          {
+            term: '二項対立',
+            reading: 'にこうたいりつ',
+            meaning: '物事を「AかBか」のように二つの対立する概念に分けて捉える考え方。',
+            example: '「自然」と「文化」を単純な二項対立で割り切れない場合もある。',
+            synonyms: '二元論、対比構造',
+            antonyms: '多元的把握、総合的視点'
+          },
+          {
+            term: '蓋然性',
+            reading: 'がいぜんせい',
+            meaning: 'ある事柄が確実に起こるとは限らないが、起こりうる確からしさ・見込みの度合い。',
+            example: '過去の傾向から判断すると、その仮説には高い蓋然性がある。',
+            synonyms: '確からしさ、可能性、見込み',
+            antonyms: '必然性、確実性'
+          }
+        ]
+      },
+      classical: {
+        label: '古典・古文常識セット',
+        tag: '古典',
+        trigger: '古典・古文常識サンプル語彙セットから読み込み',
+        items: [
+          {
+            term: 'あはれ',
+            reading: 'あはれ',
+            meaning: 'しみじみと心にしみる感情。悲しみ・喜び・趣など幅広く使われる。',
+            example: '秋の夕暮れを眺めて、過ぎ去りし日々をしみじみとあはれに思う。',
+            synonyms: 'しみじみ、趣深い、情趣',
+            antonyms: '興ざめ、無感動'
+          },
+          {
+            term: 'いとほし',
+            reading: 'いとほし',
+            meaning: 'かわいそうだ、いとおしい、気にかかる。',
+            example: '幼い子が一人で留守番をしている姿が、あまりにいとほしく感じられた。',
+            synonyms: 'かわいそう、いとおしい、気の毒だ',
+            antonyms: '無慈悲だ、冷淡だ'
+          },
+          {
+            term: 'をかし',
+            reading: 'をかし',
+            meaning: '趣がある、美しい、興味深い、滑稽だ。',
+            example: '雪の朝に庭へ出てみると、白く積もった景色がたいそうをかし。',
+            synonyms: '趣がある、風情がある、おもしろい',
+            antonyms: '興ざめだ、殺風景だ'
+          },
+          {
+            term: 'たまふ（下二段）',
+            reading: 'たまふ',
+            meaning: '尊敬の補助動詞（多く「〜てたまふ」の形）。目上の人の動作を高める。',
+            example: '帝が御覧じたまふとて、近くへ召し寄せさせたまひき。',
+            synonyms: 'あそばす、おっしゃる（敬語表現）',
+            antonyms: '特になし'
+          },
+          {
+            term: 'けり（助動詞）',
+            reading: 'けり',
+            meaning: '過去の回想や、今になって気づいたという「詠嘆・気付き」を表す。',
+            example: 'よく見ると、垣根の陰に早咲きの梅が咲いてゐたりけり。',
+            synonyms: 'き（過去の助動詞・直接体験の回想）',
+            antonyms: '特になし'
+          }
+        ]
+      }
+    };
+
     let words = [];
     let filterStatus = 'all';
     let elapsedTimer = null;
@@ -898,10 +1102,15 @@
     const el = {
       searchForm: document.getElementById('searchForm'),
       wordInput: document.getElementById('wordInput'),
+      tagSelect: document.getElementById('tagSelect'),
       triggerInput: document.getElementById('triggerInput'),
       submitBtn: document.getElementById('submitBtn'),
       btnSpinner: document.getElementById('btnSpinner'),
       btnLabel: document.getElementById('btnLabel'),
+      loadModernPackBtn: document.getElementById('loadModernPackBtn'),
+      loadClassicalPackBtn: document.getElementById('loadClassicalPackBtn'),
+      modalModernPackBtn: document.getElementById('modalModernPackBtn'),
+      modalClassicalPackBtn: document.getElementById('modalClassicalPackBtn'),
       progressBox: document.getElementById('progressBox'),
       progressStage: document.getElementById('progressStage'),
       progressElapsed: document.getElementById('progressElapsed'),
@@ -911,6 +1120,7 @@
       wordList: document.getElementById('wordList'),
       countBadge: document.getElementById('countBadge'),
       filterKeyword: document.getElementById('filterKeyword'),
+      filterTagSelect: document.getElementById('filterTagSelect'),
       sortSelect: document.getElementById('sortSelect'),
       hideReadingCheck: document.getElementById('hideReadingCheck'),
       hideMeaningCheck: document.getElementById('hideMeaningCheck'),
@@ -957,8 +1167,8 @@
         el.apiKeyStatus.textContent = `保存済み（${key.slice(0, 6)}...${key.slice(-4)}）`;
         el.apiKeyStatus.style.color = 'var(--ok)';
       } else {
-        el.apiKeyStatus.textContent = '未設定（検索にはAPIキーが必要です）';
-        el.apiKeyStatus.style.color = 'var(--danger)';
+        el.apiKeyStatus.textContent = '未設定（検索にはAPIキーが必要です・サンプル読込は不要）';
+        el.apiKeyStatus.style.color = 'var(--muted)';
       }
     }
 
@@ -988,6 +1198,50 @@
     function hideAlert() {
       el.alertBox.className = 'alert';
       el.alertBox.textContent = '';
+    }
+
+    function applySamplePack(packKey) {
+      const pack = SAMPLE_PACKS[packKey];
+      if (!pack) return;
+      hideAlert();
+
+      const today = todayString();
+      const baseNow = Date.now();
+      let addedCount = 0;
+
+      pack.items.forEach((entry, index) => {
+        const exists = words.some((w) => w.term.trim() === entry.term.trim());
+        if (!exists) {
+          words.unshift({
+            id: `w_${baseNow + index}_${Math.random().toString(36).slice(2, 7)}`,
+            term: entry.term,
+            reading: entry.reading,
+            meaning: entry.meaning,
+            example: entry.example,
+            synonyms: entry.synonyms,
+            antonyms: entry.antonyms,
+            tag: pack.tag,
+            trigger: pack.trigger,
+            createdDate: today,
+            lastReviewedDate: today,
+            lookupCount: 1,
+            learned: false,
+            createdAt: baseNow + index,
+            updatedAt: baseNow + index
+          });
+          addedCount += 1;
+        }
+      });
+
+      saveWords();
+      renderWords();
+      closeModal();
+
+      if (addedCount > 0) {
+        showAlert(`「${pack.label}」から${addedCount}語を単語帳に追加しました。赤シートで復習できます。`, 'info');
+      } else {
+        showAlert(`「${pack.label}」の単語はすでにすべて登録済みです。`, 'info');
+      }
     }
 
     function startProgress(term) {
@@ -1107,7 +1361,7 @@
             ${isRevisit ? `再確認を記録しました（通算 ${item.lookupCount} 回目）` : '新しく登録しました'}
           </strong>
           <span style="font-size:0.82rem; color:var(--muted);">
-            登録日: ${escapeHtml(item.createdDate)} / 最終確認: ${escapeHtml(item.lastReviewedDate)}
+            タグ: ${escapeHtml(item.tag || '現代の国語')} ／ 登録日: ${escapeHtml(item.createdDate)}
           </span>
         </div>
         <div style="font-size:1.15rem; font-weight:700;">
@@ -1121,16 +1375,19 @@
 
     function getFilteredAndSortedWords() {
       const kw = el.filterKeyword.value.trim().toLowerCase();
+      const selectedTag = el.filterTagSelect.value;
 
       const filtered = words.filter((item) => {
         if (filterStatus === 'learned' && !item.learned) return false;
         if (filterStatus === 'unlearned' && item.learned) return false;
+        if (selectedTag !== 'all' && (item.tag || '現代の国語') !== selectedTag) return false;
         if (!kw) return true;
 
         const haystack = [
           item.term,
           item.reading,
           item.meaning,
+          item.tag,
           item.trigger,
           item.example,
           item.synonyms,
@@ -1163,7 +1420,7 @@
         el.wordList.innerHTML = `
           <div class="empty-state">
             まだ単語が登録されていません。<br />
-            上の入力欄から気になる言葉を調べてみましょう。
+            上の入力欄から気になる言葉を調べるか、サンプル語彙セットを読み込んでみましょう。
           </div>
         `;
         return;
@@ -1181,6 +1438,7 @@
       el.wordList.innerHTML = list
         .map((item) => {
           const id = escapeHtml(item.id);
+          const tagText = escapeHtml(item.tag || '現代の国語');
           const triggerHtml = item.trigger
             ? escapeHtml(item.trigger)
             : '<span class="kikkake-empty">きっかけメモは未登録です</span>';
@@ -1193,6 +1451,7 @@
                   <span class="word-reading maskable mask-reading" title="タップで表示">[${escapeHtml(item.reading)}]</span>
                 </div>
                 <div class="word-meta">
+                  <span class="pill pill-tag">${tagText}</span>
                   <span class="pill ${item.learned ? 'pill-learned' : 'pill-unlearned'}">
                     ${item.learned ? '習得済' : '未習得'}
                   </span>
@@ -1215,7 +1474,7 @@
                     ${item.learned ? '未習得に戻す' : '習得済にする'}
                   </button>
                   <button type="button" class="btn-sm" data-action="toggle-detail" data-id="${id}">
-                    例文・類語・きっかけ編集
+                    例文・類語・メモ編集
                   </button>
                 </div>
                 <button type="button" class="btn-sm danger" data-action="delete" data-id="${id}">
@@ -1228,6 +1487,15 @@
                 <div><strong>類語・関連語：</strong>${escapeHtml(item.synonyms || '—')}／<strong>対義語：</strong>${escapeHtml(item.antonyms || '—')}</div>
                 <div><strong>登録日：</strong>${escapeHtml(item.createdDate || '—')} <strong>最終確認日：</strong>${escapeHtml(item.lastReviewedDate || item.createdDate || '—')}</div>
                 <div>
+                  <label for="editTag-${id}">授業・学習タグ</label>
+                  <select id="editTag-${id}">
+                    <option value="現代の国語" ${(item.tag || '現代の国語') === '現代の国語' ? 'selected' : ''}>現代の国語</option>
+                    <option value="古典" ${item.tag === '古典' ? 'selected' : ''}>古典</option>
+                    <option value="読書のメモ" ${item.tag === '読書のメモ' ? 'selected' : ''}>読書のメモ</option>
+                    <option value="日常で聞いた言葉" ${item.tag === '日常で聞いた言葉' ? 'selected' : ''}>日常で聞いた言葉</option>
+                  </select>
+                </div>
+                <div>
                   <label for="editTrigger-${id}">出会ったきっかけを編集</label>
                   <textarea id="editTrigger-${id}" rows="2">${escapeHtml(item.trigger || '')}</textarea>
                   <div style="margin-top:6px; display:flex; justify-content:flex-end; gap:6px;">
@@ -1238,7 +1506,7 @@
                       data-id="${id}"
                       style="background:var(--accent); color:#fff; border-color:var(--accent);"
                     >
-                      きっかけを保存
+                      タグ・きっかけを保存
                     </button>
                   </div>
                 </div>
@@ -1249,12 +1517,30 @@
         .join('');
     }
 
+    document.querySelectorAll('.preset-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const presetText = chip.dataset.preset || '';
+        el.triggerInput.value = presetText;
+        if (presetText.includes('現代の国語')) el.tagSelect.value = '現代の国語';
+        else if (presetText.includes('古典')) el.tagSelect.value = '古典';
+        else if (presetText.includes('本・小説')) el.tagSelect.value = '読書のメモ';
+        else if (presetText.includes('日常')) el.tagSelect.value = '日常で聞いた言葉';
+        el.triggerInput.focus();
+      });
+    });
+
+    el.loadModernPackBtn.addEventListener('click', () => applySamplePack('modern'));
+    el.loadClassicalPackBtn.addEventListener('click', () => applySamplePack('classical'));
+    el.modalModernPackBtn.addEventListener('click', () => applySamplePack('modern'));
+    el.modalClassicalPackBtn.addEventListener('click', () => applySamplePack('classical'));
+
     el.searchForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
 
       const term = el.wordInput.value.trim();
       const triggerInputVal = el.triggerInput.value.trim();
+      const selectedTag = el.tagSelect.value || '現代の国語';
 
       if (!term) {
         showAlert('調べたい単語を入力してください。', 'error');
@@ -1263,7 +1549,7 @@
 
       const apiKey = getApiKey();
       if (!apiKey) {
-        showAlert('Gemini APIキーが未設定です。右上の「⚙ データ管理・設定」からAPIキーを入力して保存してください。', 'error');
+        showAlert('Gemini APIキーが未設定です。右上の「⚙ データ管理・設定」からAPIキーを保存するか、上のサンプル語彙セットを読み込んでください。', 'error');
         return;
       }
 
@@ -1275,6 +1561,7 @@
         existing.lookupCount = (existing.lookupCount || 1) + 1;
         existing.lastReviewedDate = today;
         existing.updatedAt = now;
+        existing.tag = selectedTag;
         if (triggerInputVal) {
           existing.trigger = existing.trigger
             ? `${existing.trigger} / ${triggerInputVal}`
@@ -1300,6 +1587,7 @@
           example: info.example,
           synonyms: info.synonyms,
           antonyms: info.antonyms,
+          tag: selectedTag,
           trigger: triggerInputVal,
           createdDate: today,
           lastReviewedDate: today,
@@ -1347,13 +1635,17 @@
         if (panel) panel.classList.toggle('open');
       } else if (action === 'save-trigger') {
         const textarea = document.getElementById(`editTrigger-${id}`);
+        const tagSel = document.getElementById(`editTag-${id}`);
         if (textarea) {
           words[idx].trigger = textarea.value.trim();
-          words[idx].updatedAt = Date.now();
-          saveWords();
-          renderWords();
-          showAlert(`「${words[idx].term}」のきっかけメモを保存しました。`, 'info');
         }
+        if (tagSel) {
+          words[idx].tag = tagSel.value;
+        }
+        words[idx].updatedAt = Date.now();
+        saveWords();
+        renderWords();
+        showAlert(`「${words[idx].term}」のタグ・きっかけメモを保存しました。`, 'info');
       } else if (action === 'delete') {
         if (confirm(`「${words[idx].term}」を単語帳から削除しますか？`)) {
           words.splice(idx, 1);
@@ -1397,6 +1689,7 @@
     });
 
     el.filterKeyword.addEventListener('input', renderWords);
+    el.filterTagSelect.addEventListener('change', renderWords);
     el.sortSelect.addEventListener('change', renderWords);
 
     function openModal() {
@@ -1479,6 +1772,7 @@
         '単語',
         '読み方',
         '意味',
+        'タグ',
         '出会ったきっかけ',
         '登録日',
         '最終確認日',
@@ -1494,6 +1788,7 @@
           csvEscape(w.term),
           csvEscape(w.reading),
           csvEscape(w.meaning),
+          csvEscape(w.tag || '現代の国語'),
           csvEscape(w.trigger),
           csvEscape(w.createdDate),
           csvEscape(w.lastReviewedDate || w.createdDate),
